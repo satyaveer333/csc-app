@@ -66,6 +66,10 @@ $flash = getFlash();
                 <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1">Manage CSC citizen services, online print requests, and consumable inventory.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <a href="question_paper.php" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-sm transition">
+                    <i data-lucide="file-pen-line" class="w-4 h-4"></i>
+                    <span>Question Paper Maker</span>
+                </a>
                 <a href="forms.php" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>Manage Forms</span>

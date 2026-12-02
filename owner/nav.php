@@ -64,6 +64,10 @@ $centerName = getSetting('center_name', DEFAULT_CENTER_NAME, $pdo);
                         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400 text-slate-900"><?= $pendingPrintCount ?></span>
                     <?php endif; ?>
                 </a>
+                <a href="question_paper.php" class="px-3 py-2 rounded-xl transition <?= $currentPage === 'question_paper.php' ? 'bg-violet-50 text-violet-700 dark:bg-slate-800 dark:text-white font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800' ?> flex items-center gap-1.5">
+                    <i data-lucide="file-pen-line" class="w-4 h-4 text-violet-500"></i>
+                    <span>Question Paper</span>
+                </a>
                 <a href="settings.php" class="px-3 py-2 rounded-xl transition <?= $currentPage === 'settings.php' ? 'bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-white font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800' ?> flex items-center gap-1.5">
                     <i data-lucide="settings" class="w-4 h-4 text-indigo-500"></i>
                     <span>Settings</span>
@@ -97,6 +101,7 @@ $centerName = getSetting('center_name', DEFAULT_CENTER_NAME, $pdo);
             <a href="forms.php" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap <?= $currentPage === 'forms.php' ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' ?>">Forms</a>
             <a href="inventory.php" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap <?= $currentPage === 'inventory.php' ? 'bg-amber-600 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' ?>">Inventory <?= $lowStockCount > 0 ? "($lowStockCount)" : "" ?></a>
             <a href="print_orders.php" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap <?= $currentPage === 'print_orders.php' ? 'bg-cyan-600 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' ?>">Prints <?= $pendingPrintCount > 0 ? "($pendingPrintCount)" : "" ?></a>
+            <a href="question_paper.php" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap <?= $currentPage === 'question_paper.php' ? 'bg-violet-600 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' ?>">Question Paper</a>
             <a href="settings.php" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap <?= $currentPage === 'settings.php' ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' ?>">Settings</a>
         </div>
     </div>

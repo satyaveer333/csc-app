@@ -73,7 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'username' => $username,
                             'email' => $destEmail,
                             'device_fingerprint' => $deviceFp,
-                            'created_at' => time()
+                            'created_at' => time(),
+                            'dev_otp' => (isLocalDebugOtpAutofillEnabled() && !empty($otpResult['raw_otp'])) ? $otpResult['raw_otp'] : null
                         ];
                         logLoginAttempt($username, 'otp_dispatched', '2FA code sent to ' . maskEmailAddress($destEmail), $deviceFp, $pdo);
                         header('Location: login.php?step=2fa');
@@ -123,6 +124,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $otpResult = generateAndSendOtp($pending['email'], 'login', $pdo);
         if ($otpResult['success']) {
             $success = $otpResult['message'];
+            if (isLocalDebugOtpAutofillEnabled() && !empty($otpResult['raw_otp'])) {
+                $_SESSION['pending_2fa']['dev_otp'] = $otpResult['raw_otp'];
+            } else {
+                unset($_SESSION['pending_2fa']['dev_otp']);
+            }
         } else {
             $error = $otpResult['message'];
         }
@@ -294,6 +300,11 @@ $maskedEmail = maskEmailAddress($registeredEmail);
         <!-- VIEW 1: STEP 2 - 2FA OTP VERIFICATION                   -->
         <!-- ======================================================== -->
         <?php if ($step === '2fa'): ?>
+            <?php
+            $prefillOtp = (isLocalDebugOtpAutofillEnabled() && !empty($_SESSION['pending_2fa']['dev_otp']))
+                ? $_SESSION['pending_2fa']['dev_otp']
+                : '';
+            ?>
             <form method="POST" class="space-y-5 double-click-guard">
                 <input type="hidden" name="form_action" value="verify_2fa">
                 <input type="hidden" name="device_fingerprint" class="device-fp-field">
@@ -308,7 +319,13 @@ $maskedEmail = maskEmailAddress($registeredEmail);
                         6-Digit Verification Code
                     </label>
                     <input type="text" name="otp" required autofocus maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="------"
+                           value="<?= e($prefillOtp) ?>"
                            class="w-full py-3.5 px-4 text-center text-2xl font-mono font-black tracking-[0.5em] bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition">
+                    <?php if ($prefillOtp !== ''): ?>
+                        <p class="mt-2 text-[11px] text-center text-amber-600 dark:text-amber-400 font-medium">
+                            Local debug mode (APP_ENV=local, APP_DEBUG=true): OTP prefilled automatically.
+                        </p>
+                    <?php endif; ?>
                 </div>
 
                 <button type="submit" class="btn-submit w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-sm shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">

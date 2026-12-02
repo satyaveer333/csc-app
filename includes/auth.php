@@ -8,6 +8,12 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/mailer.php';
 
+function isLocalDebugOtpAutofillEnabled() {
+    return defined('APP_ENV') && defined('APP_DEBUG')
+        && strtolower(trim((string)APP_ENV)) === 'local'
+        && APP_DEBUG === true;
+}
+
 function isOwnerLoggedIn() {
     return !empty($_SESSION['owner_logged_in']) && $_SESSION['owner_logged_in'] === true;
 }
@@ -253,7 +259,7 @@ function generateAndSendOtp($email, $purpose = 'login', $pdo = null) {
     return [
         'success' => true,
         'message' => 'Verification code dispatched successfully to ' . maskEmailAddress($email) . '.',
-        'raw_otp' => (getenv('APP_ENV') === 'testing' ? $otp : null)
+        'raw_otp' => ((getenv('APP_ENV') === 'testing' || isLocalDebugOtpAutofillEnabled()) ? $otp : null)
     ];
 }
 

@@ -189,6 +189,24 @@ function initDatabaseTables($pdo) {
         )$tableOptions;
     ");
 
+    // 8. Question Papers Table (Saved Question Paper Drafts)
+    $longText = ($driver === 'sqlite') ? 'TEXT' : 'LONGTEXT';
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS question_papers (
+            id $autoInc,
+            school_name VARCHAR(255) NOT NULL,
+            exam_title VARCHAR(255) NOT NULL,
+            subject VARCHAR(150) DEFAULT '',
+            class_grade VARCHAR(100) DEFAULT '',
+            exam_date VARCHAR(50) DEFAULT '',
+            time_allowed VARCHAR(100) DEFAULT '',
+            max_marks INT NOT NULL DEFAULT 0,
+            paper_json $longText NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )$tableOptions;
+    ");
+
     // Seed default settings if empty
     $stmt = $pdo->query("SELECT COUNT(*) FROM settings");
     if ($stmt->fetchColumn() == 0) {

@@ -212,6 +212,23 @@ This document serves as the master persistence and connection point between AI s
   - *Action*: In [`includes/mailer.php`](file:///home/satyaveer/Desktop/Projects/csc-app/includes/mailer.php), configured native `php_mail` to strictly use the server's own domain address (`noreply@` + domain) as `From:` header while setting `Reply-To:` to the owner's actual contact email. Prevents cPanel Exim from dropping outgoing emails due to SPF / anti-spoofing violations against `@gmail.com` addresses.
   - *Status*: ✅ Completed & Verified.
 
+### 12. Question Paper Maker & Local Dev OTP Autofill
+- [x] **12.1 Question Paper Maker Feature (`owner/question_paper.php`, `owner/question_paper_export.php`, `includes/question_paper_lib.php`)**
+  - *Action*: Added Question Paper Maker to Owner Portal (`owner/nav.php`, `owner/index.php`) and added `question_papers` table to `includes/db.php` and `schema.sql`. Supports School/Exam title header (Page 1 only), 7 question types (MCQ, Fill in Blanks, True/False, Match the Following, Very Short, Short, Long with OR option), Single & Quick Bulk entry, Show Preview modal, and PDF / DOCX / HTML / TXT downloads plus draft persistence.
+  - *Status*: ✅ Completed.
+- [x] **12.2 Print & Multi-Page Layout Fixes**
+  - *Action*: Moved print output to a dedicated top-level `#printMount` outside `#previewModal` (`position: fixed`), eliminating duplicate second-copy printing and title overlap on Page 2+. Added `@page { size: A4; margin: 0; }` with table spacer rows to suppress browser date/time and website URL headers/footers while maintaining clean 12mm top/bottom margins on all pages.
+  - *Status*: ✅ Completed.
+- [x] **12.3 Templates, Custom Headings, MCQ Layouts & Sticky Type Marks**
+  - *Action*: Added 5 selectable templates (`classic`, `modern`, `boxed`, `compact`, `primary`), removed forced `SECTION - A` labels in favor of customizable group headings and instruction phrases (e.g. `"Do any 4"`), added Single-Line / Two-Line / Vertical MCQ option layouts, and persisted user-updated marks per question type.
+  - *Status*: ✅ Completed.
+- [x] **12.4 Hindi Barahkhadi Typing, Math Symbols & Question Images**
+  - *Action*: Created [`owner/assets/hindi_barahkhadi.js`](file:///home/satyaveer/Desktop/Projects/csc-app/owner/assets/hindi_barahkhadi.js) for live Roman-to-Devanagari Barahkhadi conversion + Hindi paper labels, [`owner/assets/math_symbols.js`](file:///home/satyaveer/Desktop/Projects/csc-app/owner/assets/math_symbols.js) for categorized Math/Science symbol insertion at cursor, and per-question image upload/sizing/captioning embedded into Preview, Print, HTML, PDF, and OOXML `.docx` (`word/media/`). Ignored `generated_papers/` in `.gitignore`.
+  - *Status*: ✅ Completed.
+- [x] **12.5 Local-Only 2FA OTP Autofill (`includes/auth.php`, `owner/login.php`)**
+  - *Action*: Added `isLocalDebugOtpAutofillEnabled()` requiring both `APP_ENV === 'local'` and `APP_DEBUG === true` to prefill the 2FA OTP field during local development while keeping production completely unaffected (`raw_otp === null`).
+  - *Status*: ✅ Completed & Verified.
+
 ---
 
 ## 📈 Automated Verification Suite Results

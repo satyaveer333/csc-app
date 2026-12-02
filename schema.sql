@@ -203,4 +203,24 @@ CREATE TABLE `active_sessions` (
   KEY `idx_sessions_last_activity` (`last_activity`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------------------
+-- 8. Table structure for table `question_papers`
+-- --------------------------------------------------------------------
+DROP TABLE IF EXISTS `question_papers`;
+CREATE TABLE `question_papers` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `school_name` VARCHAR(255) NOT NULL,
+  `exam_title` VARCHAR(255) NOT NULL,
+  `subject` VARCHAR(150) NOT NULL DEFAULT '',
+  `class_grade` VARCHAR(100) NOT NULL DEFAULT '',
+  `exam_date` VARCHAR(50) NOT NULL DEFAULT '',
+  `time_allowed` VARCHAR(100) NOT NULL DEFAULT '',
+  `max_marks` INT NOT NULL DEFAULT 0,
+  `paper_json` LONGTEXT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_qp_updated_at` (`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

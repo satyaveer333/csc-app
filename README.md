@@ -87,6 +87,13 @@ Then visit:
   - **One-Click Download / Open**: Download any uploaded document (PDF, Word, Images, etc.) directly.
   - Update workflow status: `Pending` ➔ `Printing` ➔ `Ready for Pickup` ➔ `Delivered`.
   - **Direct WhatsApp Notification**: 1-click button to message the customer: *"Hello [Name], your document print order is ready for pickup at our center!"*
+- **Question Paper Maker (`/owner/question_paper.php`)**:
+  - Enter school/institute header, exam title, subject, class, date, time, and auto/manual maximum marks.
+  - **5 Paper Templates**: Classic Board Exam, Modern Minimal, Formal Institutional Boxed, Compact Unit Test, and Primary / Kids Friendly.
+  - **7 Question Types**: MCQ (with Single-Line, Two-Line 2×2, or Vertical options), Fill in the Blanks, True/False, Match the Following, Very Short, Short, and Long Answer (with optional OR choice).
+  - **Custom Group Headings & Marks Persistence**: Editable heading lines and sub-instructions (e.g., *"Do any 4"*), group reordering, and persistent per-type marks.
+  - **Hindi & Mathematics Support**: Built-in English-to-Hindi Barahkhadi phonetic typing + Devanagari labels, categorized Math/Science symbol picker, and per-question image/diagram attachments.
+  - **Clean Multi-Page Preview, Print & Exports**: Download as **PDF (`.pdf`)**, **Word (`.docx` with embedded images)**, **Printable HTML (`.html`)**, or **Plain Text (`.txt`)**, with title shown only on Page 1 and zero browser date/URL print headers or footers.
 - **Center Profile & Settings (`/owner/settings.php`)**:
   - Center Name, VLE ID, Owner Name, Contact Phone/WhatsApp, Timings, Address.
   - **Email Notification Configuration**: Native Serverbyt PHP Mail or Custom SMTP.
@@ -151,14 +158,18 @@ csc-app/
 │   ├── forms.php             # Govt Forms Manager (Add, Edit, Delete, Toggle)
 │   ├── inventory.php         # CSC Inventory Manager (Stock in/out, Low-stock alerts)
 │   ├── print_orders.php      # Customer Print Orders Hub (Downloads, WhatsApp, Status)
+│   ├── question_paper.php    # Question Paper Maker (Templates, Hindi Barahkhadi, Math, Images)
+│   ├── question_paper_export.php # Export (PDF, DOCX, HTML, TXT) & Draft Persistence API
+│   ├── assets/               # Question Paper Maker JS Helpers (Barahkhadi, Math Symbols)
 │   ├── download.php          # Secure Document Download Handler
 │   ├── settings.php          # Center Profile, Email/SMTP Setup, Rates, Password
 │   └── nav.php               # Owner Portal Header & Navigation Component
 ├── includes/
 │   ├── config.php            # Core Configuration & Paths
 │   ├── db.php                # Database Connection (PDO SQLite/MySQL) & Auto-migrations
-│   ├── auth.php              # Session-based owner authentication
+│   ├── auth.php              # Session-based owner authentication & local OTP prefill
 │   ├── mailer.php            # Email sender supporting multipart attachments
+│   ├── question_paper_lib.php # Paper arrangement & PDF/DOCX/HTML/TXT generators
 │   └── helpers.php           # Formatting, CSRF, Token generators, Helpers
 ├── uploads/
 │   ├── prints/               # Stored customer documents (.htaccess protected)

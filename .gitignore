@@ -26,3 +26,6 @@ uploads/forms/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Generated question papers (test & sample outputs)
+generated_papers/
