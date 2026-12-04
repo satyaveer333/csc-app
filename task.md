@@ -240,6 +240,12 @@ This document serves as the master persistence and connection point between AI s
 - [x] **12.9 Sample Papers for Every Paper Template (`owner/question_paper.php`)**
   - *Action*: Expanded `#sampleMenu`, the empty-state quick-sample buttons, and `loadSamplePaper()` so all 5 templates (`classic` Science, `modern` Mathematics, `boxed` Social Science, `compact` Computer Unit Test, and `primary` Kids/EVS with MCQ tick boxes) plus `english` (Unseen Passage) and `hindi` presets can be loaded in one click while preserving remembered MCQ option preferences.
   - *Status*: ✅ Completed & Verified.
+- [x] **12.10 Upgraded Hindi Barahkhadi Phonetic Engine & Suggestion Popup (`owner/assets/hindi_barahkhadi.js`, `owner/question_paper.php`)**
+  - *Action*: Replaced the single-string greedy transliterator with a weighted multi-candidate phonetic beam-search engine (`getCandidates()`), expanded `COMMON_WORDS` (covering natural Hinglish spellings like `varanasi` → `वाराणसी`, cities, pronouns, verbs, and exam vocabulary), fixed capitalized proper-noun matching and `ri`/`H` handling, and added an interactive floating suggestion popup (`#barahkhadiPopup`) + clickable `#barahkhadiLivePreview` pills supporting `↑↓` selection, `Space`/`Enter`/`Tab` commit, `Esc` to keep English words, and automatic `localStorage` preference learning (`learnWord()`).
+  - *Status*: ✅ Completed & Verified via headless Chromium JS test suite and `php -l`.
+- [x] **12.11 Direct Kruti Dev 010 (Remington) Hindi Typing Mode (`owner/assets/hindi_krutidev.js`, `owner/question_paper.php`)**
+  - *Action*: Created [`owner/assets/hindi_krutidev.js`](file:///home/satyaveer/Desktop/Projects/csc-app/owner/assets/hindi_krutidev.js) with a longest-prefix literal scanner + `ि` (pre-base `f`) and `र्` (post-base `Z` reph) reordering engine converting Kruti Dev 010 keystrokes and pasted legacy text directly into standard Unicode Devanagari. Added a remembered mode switcher (`Barahkhadi (Phonetic)` vs `Kruti Dev 010 (Direct)`) in `#hindiHelperBar`, live preview conversion, `Space`/`Enter`/`Tab` token commit (preserving Kruti Dev punctuation keys like `, . ; ' " [ ] / ?`), and `Convert Box Now` batch conversion for pasted Word Kruti Dev text.
+  - *Status*: ✅ Completed & Verified via 24 headless Chromium Kruti Dev test cases (`ALL_KRUTIDEV_OK=true`) and `php -l`.
 
 ---
 

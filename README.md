@@ -92,7 +92,7 @@ Then visit:
   - **5 Paper Templates (with 1-Click Sample for Each)**: Classic Board Exam, Modern Minimal, Formal Institutional Boxed, Compact Unit Test, and Primary / Kids Friendly — each with its own built-in sample paper in the Samples menu (plus English Unseen Passage and Hindi presets).
   - **8 Question Types**: MCQ (with Single-Line, Two-Line 2×2, or Vertical options plus an optional remembered Tick Box `☐` in front of each option), Fill in the Blanks, True/False, Match the Following, Very Short, Short, Long Answer (with optional OR choice), and **Unseen Passage** (reading comprehension box with `(i), (ii), ...` sub-questions).
   - **Custom Group Headings & Marks Persistence**: Editable heading lines and sub-instructions (e.g., *"Do any 4"*), group reordering, and persistent per-type marks.
-  - **Hindi & Mathematics Support**: Built-in English-to-Hindi Barahkhadi phonetic typing + Devanagari labels, categorized Math/Science symbol picker, and per-question image/diagram attachments.
+  - **Hindi & Mathematics Support**: Dual Hindi typing modes (**Barahkhadi Phonetic** with live ranked suggestions `↑↓` / click picker, `Esc` to keep English, and word memory, plus **Kruti Dev 010 Direct** Remington typing & MS Word Kruti Dev paste-to-Unicode converter) + Devanagari labels, categorized Math/Science symbol picker, and per-question image/diagram attachments.
   - **Clean Multi-Page Preview, Print & Exports**: Download as **PDF (`.pdf`)**, **Word (`.docx` with embedded images)**, **Printable HTML (`.html`)**, or **Plain Text (`.txt`)**, with title shown only on Page 1 and zero browser date/URL print headers or footers.
 - **Center Profile & Settings (`/owner/settings.php`)**:
   - Center Name, VLE ID, Owner Name, Contact Phone/WhatsApp, Timings, Address.
@@ -160,7 +160,7 @@ csc-app/
 │   ├── print_orders.php      # Customer Print Orders Hub (Downloads, WhatsApp, Status)
 │   ├── question_paper.php    # Question Paper Maker (Templates, Hindi Barahkhadi, Math, Images)
 │   ├── question_paper_export.php # Export (PDF, DOCX, HTML, TXT) & Draft Persistence API
-│   ├── assets/               # Question Paper Maker JS Helpers (Barahkhadi, Math Symbols)
+│   ├── assets/               # Question Paper Maker JS Helpers (Barahkhadi, Kruti Dev 010, Math Symbols)
 │   ├── download.php          # Secure Document Download Handler
 │   ├── settings.php          # Center Profile, Email/SMTP Setup, Rates, Password
 │   └── nav.php               # Owner Portal Header & Navigation Component

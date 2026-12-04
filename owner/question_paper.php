@@ -59,6 +59,7 @@ $labelsHi = getPaperLabels('hi');
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
     <script src="assets/hindi_barahkhadi.js"></script>
+    <script src="assets/hindi_krutidev.js"></script>
     <script src="assets/math_symbols.js"></script>
     <style>
         .a4-paper {
@@ -199,15 +200,24 @@ $labelsHi = getPaperLabels('hi');
             </div>
         </div>
 
-        <!-- Hindi Barahkhadi Floating / Docked Helper Bar (Visible when Hindi Typing ON) -->
+        <!-- Hindi Typing Helper Bar (Barahkhadi / Kruti Dev 010, Visible when Hindi Typing ON) -->
         <div id="hindiHelperBar" class="hidden bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/70 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="px-2 py-0.5 rounded-md bg-orange-600 text-white font-bold">Barahkhadi Active</span>
-                    <span class="text-orange-900 dark:text-orange-200 font-medium">Type in English (e.g. <code>bharat</code>, <code>prashn</code>, <code>kaksha</code>) &amp; press <strong>Space</strong> to convert to Hindi.</span>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="inline-flex rounded-lg bg-orange-100 dark:bg-orange-900/60 p-0.5 border border-orange-200 dark:border-orange-800">
+                        <button type="button" id="hindiModeBarahkhadiBtn" onclick="setHindiTypingMode('barahkhadi')"
+                                class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-orange-600 text-white shadow-sm">
+                            Barahkhadi (Phonetic)
+                        </button>
+                        <button type="button" id="hindiModeKrutidevBtn" onclick="setHindiTypingMode('krutidev')"
+                                class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-orange-800 dark:text-orange-200 hover:bg-orange-200/60">
+                            Kruti Dev 010 (Direct)
+                        </button>
+                    </div>
+                    <span id="hindiModeHint" class="text-orange-900 dark:text-orange-200 font-medium">Type in English (e.g. <code>varanasi</code>, <code>bharat</code>, <code>prashn</code>) &amp; press <strong>Space</strong>, or use <strong>↑↓</strong> to pick suggestions (<strong>Esc</strong> keeps English).</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span id="barahkhadiLivePreview" class="hidden px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-orange-300 dark:border-orange-700 text-xs font-bold text-slate-900 dark:text-white"></span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="barahkhadiLivePreview" class="hidden flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-orange-300 dark:border-orange-700 text-xs font-bold text-slate-900 dark:text-white"></div>
                     <button type="button" onclick="convertFocusedInputToHindi()" class="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition">Convert Box Now</button>
                 </div>
             </div>
@@ -747,6 +757,13 @@ $labelsHi = getPaperLabels('hi');
     let editingQuestionId = null;
     let pendingQuestionImage = null; // { dataUrl, size, caption }
     let hindiTypingEnabled = false;
+    let hindiTypingMode = (function () {
+        try {
+            return localStorage.getItem('csc_hindi_typing_mode') === 'krutidev' ? 'krutidev' : 'barahkhadi';
+        } catch (e) {
+            return 'barahkhadi';
+        }
+    })();
     let lastFocusedTextEl = null;
     let activeMathCat = 'algebra';
 
@@ -1020,8 +1037,46 @@ $labelsHi = getPaperLabels('hi');
     }
 
     // -------------------------------------------------------------------------
-    // Hindi Barahkhadi Transliteration Integration
+    // Hindi Typing Integration (Barahkhadi Phonetic + Kruti Dev 010 Direct)
     // -------------------------------------------------------------------------
+    function updateHindiModeUi() {
+        const bBtn = document.getElementById('hindiModeBarahkhadiBtn');
+        const kBtn = document.getElementById('hindiModeKrutidevBtn');
+        const hintEl = document.getElementById('hindiModeHint');
+        const label = document.getElementById('hindiTypingLabel');
+        const activeCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-orange-600 text-white shadow-sm';
+        const idleCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition text-orange-800 dark:text-orange-200 hover:bg-orange-200/60 dark:hover:bg-orange-800/50';
+
+        if (bBtn && kBtn) {
+            bBtn.className = hindiTypingMode === 'barahkhadi' ? activeCls : idleCls;
+            kBtn.className = hindiTypingMode === 'krutidev' ? activeCls : idleCls;
+        }
+        if (hintEl) {
+            hintEl.innerHTML = hindiTypingMode === 'krutidev'
+                ? 'Type with Kruti Dev 010 keys (e.g. <code>okjk.klh</code> → वाराणसी, <code>fgUnh</code> → हिन्दी, <code>iz\'u</code> → प्रश्न) &amp; press <strong>Space</strong>, or paste Kruti Dev text &amp; click <strong>Convert Box Now</strong>.'
+                : 'Type in English (e.g. <code>varanasi</code>, <code>bharat</code>, <code>prashn</code>) &amp; press <strong>Space</strong>, or use <strong>↑↓</strong> to pick suggestions (<strong>Esc</strong> keeps English).';
+        }
+        if (hindiTypingEnabled && label) {
+            label.textContent = hindiTypingMode === 'krutidev'
+                ? 'Hindi Typing (Kruti Dev 010): ON'
+                : 'Hindi Typing (Barahkhadi): ON';
+        }
+    }
+
+    function setHindiTypingMode(mode) {
+        hindiTypingMode = (mode === 'krutidev') ? 'krutidev' : 'barahkhadi';
+        try {
+            localStorage.setItem('csc_hindi_typing_mode', hindiTypingMode);
+        } catch (e) {}
+        barahkhadiState.dismissedKey = null;
+        updateHindiModeUi();
+        if (lastFocusedTextEl && hindiTypingEnabled) {
+            refreshBarahkhadiForElement(lastFocusedTextEl);
+        } else {
+            hideBarahkhadiSuggestions();
+        }
+    }
+
     function toggleHindiTyping(forceState = null) {
         hindiTypingEnabled = (forceState !== null) ? !!forceState : !hindiTypingEnabled;
         const btn = document.getElementById('hindiTypingToggleBtn');
@@ -1030,14 +1085,14 @@ $labelsHi = getPaperLabels('hi');
 
         if (hindiTypingEnabled) {
             btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition shadow-sm bg-orange-600 border-orange-600 text-white';
-            label.textContent = 'Hindi Typing (Barahkhadi): ON';
             helperBar.classList.remove('hidden');
+            updateHindiModeUi();
             renderHindiQuickChars();
         } else {
             btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition shadow-sm bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50';
             label.textContent = 'Hindi Typing: OFF';
             helperBar.classList.add('hidden');
-            document.getElementById('barahkhadiLivePreview').classList.add('hidden');
+            hideBarahkhadiSuggestions();
         }
     }
 
@@ -1062,13 +1117,176 @@ $labelsHi = getPaperLabels('hi');
     }
 
     function convertFocusedInputToHindi() {
-        if (!window.HindiBarahkhadi) return;
         const target = lastFocusedTextEl || document.getElementById('qTextInput');
         if (!target || typeof target.value !== 'string') return;
-        target.value = HindiBarahkhadi.transliterateText(target.value);
+        if (hindiTypingMode === 'krutidev' && window.HindiKrutiDev) {
+            target.value = window.HindiKrutiDev.krutiDevToUnicode(target.value);
+        } else if (window.HindiBarahkhadi) {
+            target.value = window.HindiBarahkhadi.transliterateText(target.value);
+        } else {
+            return;
+        }
         target.dispatchEvent(new Event('input', { bubbles: true }));
-        document.getElementById('barahkhadiLivePreview').classList.add('hidden');
+        hideBarahkhadiSuggestions();
         target.focus();
+    }
+
+    let barahkhadiState = {
+        targetEl: null,
+        token: '',
+        tokenStart: 0,
+        tokenEnd: 0,
+        candidates: [],
+        selectedIdx: 0,
+        dismissedKey: null
+    };
+
+    function ensureBarahkhadiPopupEl() {
+        let popup = document.getElementById('barahkhadiPopup');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'barahkhadiPopup';
+            popup.className = 'hidden fixed z-[70] max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-orange-300 dark:border-orange-700 shadow-xl p-2 space-y-1.5';
+            document.body.appendChild(popup);
+        }
+        return popup;
+    }
+
+    function hideBarahkhadiSuggestions() {
+        barahkhadiState.candidates = [];
+        barahkhadiState.token = '';
+        barahkhadiState.selectedIdx = 0;
+        document.getElementById('barahkhadiLivePreview')?.classList.add('hidden');
+        document.getElementById('barahkhadiPopup')?.classList.add('hidden');
+    }
+
+    function renderBarahkhadiSuggestions() {
+        const previewPill = document.getElementById('barahkhadiLivePreview');
+        const popup = ensureBarahkhadiPopupEl();
+        const { targetEl, token, candidates, selectedIdx } = barahkhadiState;
+
+        if (!hindiTypingEnabled || !targetEl || !token || candidates.length === 0) {
+            hideBarahkhadiSuggestions();
+            return;
+        }
+
+        // 1. Update inline helper bar pills
+        if (previewPill) {
+            const pillsHtml = candidates.map((cand, idx) => {
+                const active = idx === selectedIdx;
+                return `<button type="button" onmousedown="event.preventDefault()" onclick="commitBarahkhadiCandidate(${idx}, '')" class="px-1.5 py-0.5 rounded text-xs font-bold transition ${active ? 'bg-orange-600 text-white' : 'bg-orange-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 hover:bg-orange-100'}">${idx + 1}. ${escapeHtml(cand)}</button>`;
+            }).join('');
+            previewPill.innerHTML = `<span class="text-[11px] text-orange-700 dark:text-orange-300 mr-1">${escapeHtml(token)} →</span>${pillsHtml}`;
+            previewPill.classList.remove('hidden');
+        }
+
+        // 2. Render floating popup near active input
+        const keepActive = selectedIdx === candidates.length;
+        const buttonsHtml = candidates.map((cand, idx) => {
+            const active = idx === selectedIdx;
+            return `<button type="button" onmousedown="event.preventDefault()" onclick="commitBarahkhadiCandidate(${idx}, ' ')" class="px-2 py-1 rounded-lg text-xs font-bold transition ${active ? 'bg-orange-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-orange-100 dark:hover:bg-orange-900/40'}"><span class="opacity-70 mr-1">${idx + 1}.</span>${escapeHtml(cand)}</button>`;
+        }).join('') + `<button type="button" onmousedown="event.preventDefault()" onclick="commitBarahkhadiCandidate(${candidates.length}, ' ')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition ${keepActive ? 'bg-slate-700 text-white' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}">Esc: ${escapeHtml(token)}</button>`;
+
+        const hintText = (hindiTypingMode === 'krutidev')
+            ? 'Kruti Dev → Space/Enter convert &bull; Esc: raw'
+            : '↑↓ pick &bull; Space/Enter &bull; Esc: English';
+        popup.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400 px-0.5">
+                <span><strong>${escapeHtml(token)}</strong></span>
+                <span>${hintText}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">${buttonsHtml}</div>
+        `;
+        popup.classList.remove('hidden');
+
+        // Position near the target input/textarea within viewport bounds
+        const rect = targetEl.getBoundingClientRect();
+        const popRect = popup.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const top = (spaceBelow >= popRect.height + 10)
+            ? (rect.bottom + 4)
+            : Math.max(8, rect.top - popRect.height - 4);
+        const left = Math.max(8, Math.min(rect.left, window.innerWidth - popRect.width - 12));
+        popup.style.top = top + 'px';
+        popup.style.left = left + 'px';
+    }
+
+    function commitBarahkhadiCandidate(idx, suffix = '') {
+        const { targetEl, token, tokenStart, tokenEnd, candidates } = barahkhadiState;
+        if (!targetEl || !token) return;
+
+        const isKeepEnglish = idx >= candidates.length;
+        const chosenWord = isKeepEnglish ? token : (candidates[idx] || token);
+
+        if (hindiTypingMode === 'barahkhadi' && !isKeepEnglish && idx > 0 && window.HindiBarahkhadi?.learnWord) {
+            window.HindiBarahkhadi.learnWord(token, chosenWord);
+        }
+
+        const actualSuffix = (hindiTypingMode === 'barahkhadi' && suffix === '.' && !isKeepEnglish) ? '।' : suffix;
+        const val = targetEl.value;
+        const beforeToken = val.slice(0, tokenStart);
+        const afterToken = val.slice(tokenEnd);
+        targetEl.value = beforeToken + chosenWord + actualSuffix + afterToken;
+
+        const nextCaret = beforeToken.length + chosenWord.length + actualSuffix.length;
+        targetEl.focus();
+        targetEl.setSelectionRange(nextCaret, nextCaret);
+        barahkhadiState.dismissedKey = null;
+        hideBarahkhadiSuggestions();
+        targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function getHindiTokenBeforeCaret(before) {
+        if (hindiTypingMode === 'krutidev' && window.HindiKrutiDev) {
+            return before.match(window.HindiKrutiDev.TOKEN_BEFORE_CARET_RE);
+        }
+        return before.match(/([A-Za-z~]+)$/);
+    }
+
+    function getHindiCandidatesForToken(token) {
+        if (hindiTypingMode === 'krutidev' && window.HindiKrutiDev) {
+            const converted = window.HindiKrutiDev.krutiDevToUnicode(token);
+            return converted ? [converted] : [];
+        }
+        if (!window.HindiBarahkhadi) return [];
+        return window.HindiBarahkhadi.getCandidates
+            ? window.HindiBarahkhadi.getCandidates(token, 6)
+            : [window.HindiBarahkhadi.transliterateWord(token)];
+    }
+
+    function refreshBarahkhadiForElement(el) {
+        if (!hindiTypingEnabled || !el) return;
+        if (el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' && el.type === 'text')) return;
+        if (el.dataset.skipBarahkhadi === 'true') return;
+
+        const pos = el.selectionStart ?? el.value.length;
+        const endPos = el.selectionEnd ?? pos;
+        if (pos !== endPos) {
+            hideBarahkhadiSuggestions();
+            return;
+        }
+        const before = el.value.slice(0, pos);
+        const m = getHindiTokenBeforeCaret(before);
+        if (m && m[1]) {
+            const token = m[1];
+            const tokenStart = pos - token.length;
+            const dismissedKey = tokenStart + ':' + token;
+            if (barahkhadiState.dismissedKey === dismissedKey) {
+                hideBarahkhadiSuggestions();
+                return;
+            }
+            barahkhadiState.dismissedKey = null;
+            barahkhadiState.targetEl = el;
+            barahkhadiState.token = token;
+            barahkhadiState.tokenStart = tokenStart;
+            barahkhadiState.tokenEnd = pos;
+            barahkhadiState.candidates = getHindiCandidatesForToken(token);
+            barahkhadiState.selectedIdx = 0;
+            renderBarahkhadiSuggestions();
+        } else {
+            barahkhadiState.dismissedKey = null;
+            hideBarahkhadiSuggestions();
+        }
     }
 
     function setupBarahkhadiListeners() {
@@ -1076,52 +1294,87 @@ $labelsHi = getPaperLabels('hi');
             const el = e.target;
             if (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'search')))) {
                 lastFocusedTextEl = el;
+                if (hindiTypingEnabled) {
+                    refreshBarahkhadiForElement(el);
+                }
+            }
+        });
+
+        document.addEventListener('focusout', function (e) {
+            if (!e.relatedTarget || !e.relatedTarget.closest('#barahkhadiPopup')) {
+                setTimeout(() => {
+                    if (!document.activeElement || !document.activeElement.closest('#barahkhadiPopup')) {
+                        if (document.activeElement !== barahkhadiState.targetEl) {
+                            document.getElementById('barahkhadiPopup')?.classList.add('hidden');
+                        }
+                    }
+                }, 80);
             }
         });
 
         document.addEventListener('input', function (e) {
-            if (!hindiTypingEnabled || !window.HindiBarahkhadi) return;
-            const el = e.target;
-            if (!el || (el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' && el.type === 'text'))) return;
-            if (el.dataset.skipBarahkhadi === 'true') return;
-
-            const pos = el.selectionStart ?? el.value.length;
-            const before = el.value.slice(0, pos);
-            const m = before.match(/([A-Za-z~]+)$/);
-            const previewPill = document.getElementById('barahkhadiLivePreview');
-            if (m && m[1]) {
-                previewPill.textContent = `${m[1]} → ${HindiBarahkhadi.transliterateWord(m[1])}`;
-                previewPill.classList.remove('hidden');
-            } else {
-                previewPill.classList.add('hidden');
-            }
+            if (!hindiTypingEnabled) return;
+            refreshBarahkhadiForElement(e.target);
         });
 
         document.addEventListener('keydown', function (e) {
-            if (!hindiTypingEnabled || !window.HindiBarahkhadi) return;
+            if (!hindiTypingEnabled) return;
             const el = e.target;
             if (!el || (el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' && el.type === 'text'))) return;
             if (el.dataset.skipBarahkhadi === 'true') return;
-
-            const triggerKeys = [' ', 'Enter', ',', '.', '?', '!', ':', ';', ')'];
-            if (!triggerKeys.includes(e.key)) return;
 
             const pos = el.selectionStart ?? el.value.length;
             const endPos = el.selectionEnd ?? pos;
             const before = el.value.slice(0, pos);
-            const after = el.value.slice(endPos);
-            const m = before.match(/([A-Za-z~]+)$/);
-            if (m && m[1]) {
+            const m = getHindiTokenBeforeCaret(before);
+            if (!m || !m[1] || pos !== endPos) return;
+
+            const token = m[1];
+            const tokenStart = pos - token.length;
+            const isPopupActive = barahkhadiState.targetEl === el
+                && barahkhadiState.token === token
+                && barahkhadiState.candidates.length > 0;
+
+            if (isPopupActive && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                 e.preventDefault();
-                const hindiWord = HindiBarahkhadi.transliterateWord(m[1]);
-                const suffix = (e.key === 'Enter') ? '\n' : (e.key === '.' ? '।' : e.key);
-                const prefix = before.slice(0, before.length - m[1].length);
-                el.value = prefix + hindiWord + suffix + after;
-                const nextCaret = prefix.length + hindiWord.length + suffix.length;
-                el.setSelectionRange(nextCaret, nextCaret);
-                document.getElementById('barahkhadiLivePreview').classList.add('hidden');
-                el.dispatchEvent(new Event('input', { bubbles: true }));
+                const total = barahkhadiState.candidates.length + 1; // +1 for "Keep English"
+                barahkhadiState.selectedIdx = (e.key === 'ArrowDown')
+                    ? (barahkhadiState.selectedIdx + 1) % total
+                    : (barahkhadiState.selectedIdx - 1 + total) % total;
+                renderBarahkhadiSuggestions();
+                return;
             }
+
+            if (isPopupActive && e.key === 'Escape') {
+                e.preventDefault();
+                barahkhadiState.dismissedKey = tokenStart + ':' + token;
+                hideBarahkhadiSuggestions();
+                return;
+            }
+
+            if (isPopupActive && e.key === 'Tab') {
+                e.preventDefault();
+                commitBarahkhadiCandidate(barahkhadiState.selectedIdx, '');
+                return;
+            }
+
+            const triggerKeys = (hindiTypingMode === 'krutidev')
+                ? [' ', 'Enter']
+                : [' ', 'Enter', ',', '.', '?', '!', ':', ';', ')'];
+            if (!triggerKeys.includes(e.key)) return;
+
+            // If user dismissed popup via Esc for this exact token, let them keep English!
+            if (barahkhadiState.dismissedKey === (tokenStart + ':' + token)) {
+                barahkhadiState.dismissedKey = null;
+                return;
+            }
+
+            e.preventDefault();
+            if (!isPopupActive) {
+                refreshBarahkhadiForElement(el);
+            }
+            const suffix = (e.key === 'Enter') ? '\n' : e.key;
+            commitBarahkhadiCandidate(barahkhadiState.selectedIdx || 0, suffix);
         });
     }
 
