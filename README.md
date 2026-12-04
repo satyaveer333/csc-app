@@ -88,9 +88,9 @@ Then visit:
   - Update workflow status: `Pending` ➔ `Printing` ➔ `Ready for Pickup` ➔ `Delivered`.
   - **Direct WhatsApp Notification**: 1-click button to message the customer: *"Hello [Name], your document print order is ready for pickup at our center!"*
 - **Question Paper Maker (`/owner/question_paper.php`)**:
-  - Enter school/institute header, exam title, subject, class, date, time, and auto/manual maximum marks.
-  - **5 Paper Templates**: Classic Board Exam, Modern Minimal, Formal Institutional Boxed, Compact Unit Test, and Primary / Kids Friendly.
-  - **7 Question Types**: MCQ (with Single-Line, Two-Line 2×2, or Vertical options), Fill in the Blanks, True/False, Match the Following, Very Short, Short, and Long Answer (with optional OR choice).
+  - Enter school/institute header, exam title, subject, class, optional exam date (with 1-click clear), time, and auto/manual maximum marks.
+  - **5 Paper Templates (with 1-Click Sample for Each)**: Classic Board Exam, Modern Minimal, Formal Institutional Boxed, Compact Unit Test, and Primary / Kids Friendly — each with its own built-in sample paper in the Samples menu (plus English Unseen Passage and Hindi presets).
+  - **8 Question Types**: MCQ (with Single-Line, Two-Line 2×2, or Vertical options plus an optional remembered Tick Box `☐` in front of each option), Fill in the Blanks, True/False, Match the Following, Very Short, Short, Long Answer (with optional OR choice), and **Unseen Passage** (reading comprehension box with `(i), (ii), ...` sub-questions).
   - **Custom Group Headings & Marks Persistence**: Editable heading lines and sub-instructions (e.g., *"Do any 4"*), group reordering, and persistent per-type marks.
   - **Hindi & Mathematics Support**: Built-in English-to-Hindi Barahkhadi phonetic typing + Devanagari labels, categorized Math/Science symbol picker, and per-question image/diagram attachments.
   - **Clean Multi-Page Preview, Print & Exports**: Download as **PDF (`.pdf`)**, **Word (`.docx` with embedded images)**, **Printable HTML (`.html`)**, or **Plain Text (`.txt`)**, with title shown only on Page 1 and zero browser date/URL print headers or footers.

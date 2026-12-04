@@ -228,6 +228,18 @@ This document serves as the master persistence and connection point between AI s
 - [x] **12.5 Local-Only 2FA OTP Autofill (`includes/auth.php`, `owner/login.php`)**
   - *Action*: Added `isLocalDebugOtpAutofillEnabled()` requiring both `APP_ENV === 'local'` and `APP_DEBUG === true` to prefill the 2FA OTP field during local development while keeping production completely unaffected (`raw_otp === null`).
   - *Status*: ✅ Completed & Verified.
+- [x] **12.6 Optional Exam Date in Question Paper Maker (`owner/question_paper.php`, `includes/question_paper_lib.php`)**
+  - *Action*: Changed Exam Date from a pre-filled daily default to an explicitly optional field (`Exam Date (Optional)`) defaulting to empty on initial load and paper reset, added a one-click `Clear` button (`clearExamDate()`) next to the label, and omitted empty metadata spans in Preview/Print and HTML export so remaining header fields (`Class`, `Subject`) align cleanly when Exam Date is left blank.
+  - *Status*: ✅ Completed & Verified.
+- [x] **12.7 Unseen Passage Question Type (`owner/question_paper.php`, `includes/question_paper_lib.php`)**
+  - *Action*: Added `unseen_passage` as the 8th question type (`Unseen Passage` / `अपठित गद्यांश`) with a dedicated passage editor, dynamic `(i), (ii), ...` comprehension sub-question rows with optional per-sub-question marks (auto-summing into total question marks), Quick Bulk `---` / blank-line parsing, an `English (Unseen Passage)` sample preset, and full rendering across Outline, Preview, Print, PDF, DOCX, HTML, and TXT exports.
+  - *Status*: ✅ Completed & Verified.
+- [x] **12.8 Optional Remembered MCQ Option Tick Box (`owner/question_paper.php`, `includes/question_paper_lib.php`)**
+  - *Action*: Added a `Tick Box (☐)` toggle (`#mcqOptionBoxToggle`) in the MCQ Options composer that renders a printable square tick box in front of each option across Outline, Preview, Print, HTML (`.mcq-tick-box`), PDF (vector square via `drawRect()`), DOCX (`☐ `), and TXT (`[ ] `) for all MCQ layouts (`single_line`, `two_line`, `vertical`). Persisted the user's choice in both `paperState.settings.defaultMcqOptionBox` and `localStorage` (`csc_qp_mcq_option_box`) so subsequent MCQs (Single and Quick Bulk) auto-select the box option until unchecked.
+  - *Status*: ✅ Completed & Verified.
+- [x] **12.9 Sample Papers for Every Paper Template (`owner/question_paper.php`)**
+  - *Action*: Expanded `#sampleMenu`, the empty-state quick-sample buttons, and `loadSamplePaper()` so all 5 templates (`classic` Science, `modern` Mathematics, `boxed` Social Science, `compact` Computer Unit Test, and `primary` Kids/EVS with MCQ tick boxes) plus `english` (Unseen Passage) and `hindi` presets can be loaded in one click while preserving remembered MCQ option preferences.
+  - *Status*: ✅ Completed & Verified.
 
 ---
 

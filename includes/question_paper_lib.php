@@ -98,6 +98,14 @@ function getQuestionTypeMeta() {
             'hi_title' => 'दीर्घ उत्तरीय प्रश्न',
             'hi_instruction' => 'निम्नलिखित प्रश्नों के उत्तर विस्तार से लिखिए।',
             'default_marks' => 5
+        ],
+        'unseen_passage' => [
+            'label' => 'Unseen Passage',
+            'section_title' => 'Unseen Passage (Reading Comprehension)',
+            'instruction' => 'Read the passage carefully and answer the questions that follow.',
+            'hi_title' => 'अपठित गद्यांश',
+            'hi_instruction' => 'निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर नीचे दिए गए प्रश्नों के उत्तर लिखिए।',
+            'default_marks' => 5
         ]
     ];
 }
@@ -297,6 +305,43 @@ function arrangeQuestionPaper($rawData) {
             continue;
         }
 
+        if ($type === 'unseen_passage') {
+            $passage = trim((string)($q['passage'] ?? ''));
+            $subRaw = is_array($q['subQuestions'] ?? null) ? $q['subQuestions'] : [];
+            $subQuestions = [];
+            foreach ($subRaw as $sq) {
+                if (!is_array($sq)) {
+                    continue;
+                }
+                $sqText = trim((string)($sq['text'] ?? ''));
+                if ($sqText === '') {
+                    continue;
+                }
+                $sqMarks = max(0, (float)($sq['marks'] ?? 0));
+                if (floor($sqMarks) == $sqMarks) {
+                    $sqMarks = (int)$sqMarks;
+                }
+                $subQuestions[] = ['text' => $sqText, 'marks' => $sqMarks];
+            }
+            if ($text === '' && $passage === '' && empty($subQuestions) && !$imageObj) {
+                continue;
+            }
+            if ($text === '') {
+                $text = ($language === 'hi')
+                    ? 'निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर प्रश्नों के उत्तर लिखिए:'
+                    : 'Read the following passage carefully and answer the questions below:';
+            }
+            $grouped[$type][] = [
+                'type' => $type,
+                'text' => $text,
+                'marks' => $marks,
+                'passage' => $passage,
+                'subQuestions' => $subQuestions,
+                'image' => $imageObj
+            ];
+            continue;
+        }
+
         if ($text === '' && !$imageObj) {
             continue;
         }
@@ -307,6 +352,7 @@ function arrangeQuestionPaper($rawData) {
 
         $options = [];
         $optionLayout = 'two_line';
+        $showOptionBox = false;
         if ($type === 'mcq') {
             $optsRaw = is_array($q['options'] ?? null) ? $q['options'] : [];
             foreach ($optsRaw as $opt) {
@@ -319,6 +365,9 @@ function arrangeQuestionPaper($rawData) {
             if (in_array($rawLayout, ['single_line', 'two_line', 'vertical'], true)) {
                 $optionLayout = $rawLayout;
             }
+            $showOptionBox = array_key_exists('showOptionBox', $q)
+                ? !empty($q['showOptionBox'])
+                : !empty($settingsRaw['defaultMcqOptionBox']);
         }
 
         $orQuestion = '';
@@ -332,6 +381,7 @@ function arrangeQuestionPaper($rawData) {
             'marks' => $marks,
             'options' => $options,
             'optionLayout' => $optionLayout,
+            'showOptionBox' => $showOptionBox,
             'orQuestion' => $orQuestion,
             'image' => $imageObj
         ];
@@ -781,27 +831,28 @@ function buildQuestionPaperDocx(array $paper) {
             if ($q['type'] === 'mcq' && !empty($q['options'])) {
                 $opts = $q['options'];
                 $layout = $q['optionLayout'] ?? 'two_line';
+                $boxPrefix = !empty($q['showOptionBox']) ? '☐ ' : '';
 
                 if ($layout === 'single_line') {
                     $colCount = min(4, max(1, count($opts)));
                     $colW = (int)floor(9400 / $colCount);
                     $body .= '<w:tbl><w:tblPr><w:tblW w:w="9400" w:type="dxa"/><w:tblInd w:w="420" w:type="dxa"/>' . $noBorders . '</w:tblPr><w:tr>';
                     foreach ($opts as $idx => $opt) {
-                        $lbl = '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
+                        $lbl = $boxPrefix . '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
                         $body .= '<w:tc><w:tcPr><w:tcW w:w="' . $colW . '" w:type="dxa"/></w:tcPr>'
                             . $wParagraph($wRun($lbl, $smallHalfPt), 'left', 10, 35) . '</w:tc>';
                     }
                     $body .= '</w:tr></w:tbl>';
                 } elseif ($layout === 'vertical') {
                     foreach ($opts as $idx => $opt) {
-                        $lbl = '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
+                        $lbl = $boxPrefix . '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
                         $body .= $wParagraph($wRun($lbl, $smallHalfPt), 'left', 5, 25, '<w:ind w:left="420"/>');
                     }
                 } else {
                     $body .= '<w:tbl><w:tblPr><w:tblW w:w="9400" w:type="dxa"/><w:tblInd w:w="420" w:type="dxa"/>' . $noBorders . '</w:tblPr>';
                     for ($i = 0; $i < count($opts); $i += 2) {
-                        $lbl1 = '(' . ($optLabels[$i] ?? ($i + 1)) . ') ' . $opts[$i];
-                        $lbl2 = isset($opts[$i + 1]) ? '(' . ($optLabels[$i + 1] ?? ($i + 2)) . ') ' . $opts[$i + 1] : '';
+                        $lbl1 = $boxPrefix . '(' . ($optLabels[$i] ?? ($i + 1)) . ') ' . $opts[$i];
+                        $lbl2 = isset($opts[$i + 1]) ? $boxPrefix . '(' . ($optLabels[$i + 1] ?? ($i + 2)) . ') ' . $opts[$i + 1] : '';
                         $body .= '<w:tr>'
                             . '<w:tc><w:tcPr><w:tcW w:w="4700" w:type="dxa"/></w:tcPr>'
                             . $wParagraph($wRun($lbl1, $smallHalfPt), 'left', 10, 35) . '</w:tc>'
@@ -849,6 +900,50 @@ function buildQuestionPaperDocx(array $paper) {
             if ($q['type'] === 'long' && !empty($q['orQuestion'])) {
                 $body .= $wParagraph($wRun('— ' . $labels['or'] . ' —', $smallHalfPt, true, false, '475569'), 'center', 15, 15);
                 $body .= $wParagraph($wRun($q['orQuestion'], $baseHalfPt), 'left', 10, 50, '<w:ind w:left="420"/>');
+            }
+
+            // Unseen Passage reading box & sub-questions
+            if ($q['type'] === 'unseen_passage') {
+                if (!empty($q['passage'])) {
+                    $passageBorders = '<w:tblBorders>'
+                        . '<w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                        . '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                        . '<w:left w:val="single" w:sz="12" w:space="0" w:color="' . $accentHex . '"/>'
+                        . '<w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                        . '</w:tblBorders>';
+                    $paraLines = preg_split('/\r\n|\r|\n/', $q['passage']);
+                    $passageInner = '';
+                    foreach ($paraLines as $pLine) {
+                        $pTrim = trim($pLine);
+                        if ($pTrim === '') {
+                            $passageInner .= '<w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr></w:p>';
+                        } else {
+                            $passageInner .= $wParagraph($wRun($pTrim, $baseHalfPt), 'left', 25, 35);
+                        }
+                    }
+                    if ($passageInner === '') {
+                        $passageInner = $wParagraph($wRun($q['passage'], $baseHalfPt), 'left', 25, 35);
+                    }
+                    $body .= '<w:tbl><w:tblPr><w:tblW w:w="9400" w:type="dxa"/><w:tblInd w:w="420" w:type="dxa"/>' . $passageBorders . '</w:tblPr>'
+                        . '<w:tr><w:tc><w:tcPr><w:tcW w:w="9400" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/>'
+                        . '<w:tcMar><w:top w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tcMar>'
+                        . '</w:tcPr>' . $passageInner . '</w:tc></w:tr></w:tbl>';
+                    $body .= '<w:p><w:pPr><w:spacing w:before="0" w:after="30" w:line="40" w:lineRule="exact"/></w:pPr></w:p>';
+                }
+                if (!empty($q['subQuestions'])) {
+                    foreach ($q['subQuestions'] as $sqIdx => $sq) {
+                        $sqPrefix = '(' . ($romanLabels[$sqIdx] ?? ($sqIdx + 1)) . ') ';
+                        $sqMarksTxt = ($paper['settings']['showMarks'] && !empty($sq['marks'])) ? '[' . $sq['marks'] . ']' : '';
+                        $body .= '<w:tbl><w:tblPr><w:tblW w:w="9400" w:type="dxa"/><w:tblInd w:w="420" w:type="dxa"/>' . $noBorders . '</w:tblPr>'
+                            . '<w:tr>'
+                            . '<w:tc><w:tcPr><w:tcW w:w="8200" w:type="dxa"/></w:tcPr>'
+                            . $wParagraph($wRun($sqPrefix . $sq['text'], $baseHalfPt), 'left', 15, 25) . '</w:tc>'
+                            . '<w:tc><w:tcPr><w:tcW w:w="1200" w:type="dxa"/></w:tcPr>'
+                            . $wParagraph($wRun($sqMarksTxt, $smallHalfPt, true, false, '334155'), 'right', 15, 25) . '</w:tc>'
+                            . '</w:tr></w:tbl>';
+                    }
+                    $body .= '<w:p><w:pPr><w:spacing w:before="0" w:after="20" w:line="40" w:lineRule="exact"/></w:pPr></w:p>';
+                }
             }
         }
     }
@@ -1351,20 +1446,29 @@ function buildQuestionPaperPdf(array $paper) {
             if ($q['type'] === 'mcq' && !empty($q['options'])) {
                 $opts = $q['options'];
                 $layout = $q['optionLayout'] ?? 'two_line';
+                $hasBox = !empty($q['showOptionBox']);
+                $boxOffset = $hasBox ? 11.0 : 0.0;
 
                 if ($layout === 'single_line') {
                     $pdf->ensureSpace($lineHeight);
                     $colW = ($w - 24) / max(1, count($opts));
                     foreach ($opts as $idx => $opt) {
+                        $optX = $m + 20 + ($idx * $colW);
+                        if ($hasBox) {
+                            $pdf->drawRect($optX, $pdf->getY() - 0.5, 7.5, 7.5, null, [0.22, 0.27, 0.35], 0.8);
+                        }
                         $txt = '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
-                        $pdf->drawText($m + 20 + ($idx * $colW), $pdf->getY(), $txt, $fReg, $baseSize - 0.7);
+                        $pdf->drawText($optX + $boxOffset, $pdf->getY(), $txt, $fReg, $baseSize - 0.7);
                     }
                     $pdf->setY($pdf->getY() - ($lineHeight - 1));
                 } elseif ($layout === 'vertical') {
                     foreach ($opts as $idx => $opt) {
                         $pdf->ensureSpace($lineHeight);
+                        if ($hasBox) {
+                            $pdf->drawRect($m + 20, $pdf->getY() - 0.5, 7.5, 7.5, null, [0.22, 0.27, 0.35], 0.8);
+                        }
                         $txt = '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
-                        $pdf->drawText($m + 20, $pdf->getY(), $txt, $fReg, $baseSize - 0.5);
+                        $pdf->drawText($m + 20 + $boxOffset, $pdf->getY(), $txt, $fReg, $baseSize - 0.5);
                         $pdf->setY($pdf->getY() - ($lineHeight - 1.5));
                     }
                 } else {
@@ -1373,9 +1477,15 @@ function buildQuestionPaperPdf(array $paper) {
                         $pdf->ensureSpace($lineHeight);
                         $opt1 = '(' . ($optLabels[$i] ?? ($i + 1)) . ') ' . $opts[$i];
                         $opt2 = isset($opts[$i + 1]) ? '(' . ($optLabels[$i + 1] ?? ($i + 2)) . ') ' . $opts[$i + 1] : '';
-                        $pdf->drawText($m + 20, $pdf->getY(), $opt1, $fReg, $baseSize - 0.5);
+                        if ($hasBox) {
+                            $pdf->drawRect($m + 20, $pdf->getY() - 0.5, 7.5, 7.5, null, [0.22, 0.27, 0.35], 0.8);
+                        }
+                        $pdf->drawText($m + 20 + $boxOffset, $pdf->getY(), $opt1, $fReg, $baseSize - 0.5);
                         if ($opt2 !== '') {
-                            $pdf->drawText($m + 20 + $colWidth, $pdf->getY(), $opt2, $fReg, $baseSize - 0.5);
+                            if ($hasBox) {
+                                $pdf->drawRect($m + 20 + $colWidth, $pdf->getY() - 0.5, 7.5, 7.5, null, [0.22, 0.27, 0.35], 0.8);
+                            }
+                            $pdf->drawText($m + 20 + $colWidth + $boxOffset, $pdf->getY(), $opt2, $fReg, $baseSize - 0.5);
                         }
                         $pdf->setY($pdf->getY() - ($lineHeight - 1));
                     }
@@ -1418,6 +1528,65 @@ function buildQuestionPaperPdf(array $paper) {
                     $pdf->ensureSpace($lineHeight);
                     $pdf->drawText($m + 18, $pdf->getY(), $ol, $fReg, $baseSize);
                     $pdf->setY($pdf->getY() - $lineHeight);
+                }
+            }
+
+            if ($q['type'] === 'unseen_passage') {
+                if (!empty($q['passage'])) {
+                    $boxX = $m + 18;
+                    $boxW = $w - 22;
+                    $pFontSize = $baseSize - 0.3;
+                    $pLineH = $lineHeight - 0.5;
+                    $wrappedPassage = [];
+                    foreach (preg_split('/\r\n|\r|\n/', $q['passage']) as $para) {
+                        $paraTrim = trim($para);
+                        if ($paraTrim === '') {
+                            $wrappedPassage[] = '';
+                        } else {
+                            foreach ($pdf->wrapLines($paraTrim, $pFontSize, $boxW - 16) as $wl) {
+                                $wrappedPassage[] = $wl;
+                            }
+                        }
+                    }
+                    $boxHeight = count($wrappedPassage) * $pLineH + 12;
+                    if ($boxHeight <= 420) {
+                        $pdf->ensureSpace($boxHeight + 8);
+                        $boxBottomY = $pdf->getY() - $boxHeight + 6;
+                        $pdf->drawRect($boxX, $boxBottomY, $boxW, $boxHeight, [0.97, 0.98, 0.99], [0.78, 0.82, 0.88]);
+                        $pdf->setY($pdf->getY() - 6);
+                        foreach ($wrappedPassage as $pl) {
+                            if ($pl !== '') {
+                                $pdf->drawText($boxX + 8, $pdf->getY(), $pl, $fReg, $pFontSize, [0.12, 0.16, 0.23]);
+                            }
+                            $pdf->setY($pdf->getY() - $pLineH);
+                        }
+                        $pdf->setY($boxBottomY - 8);
+                    } else {
+                        foreach ($wrappedPassage as $pl) {
+                            $pdf->ensureSpace($pLineH);
+                            if ($pl !== '') {
+                                $pdf->drawText($boxX + 6, $pdf->getY(), $pl, $fReg, $pFontSize, [0.12, 0.16, 0.23]);
+                            }
+                            $pdf->setY($pdf->getY() - $pLineH);
+                        }
+                        $pdf->setY($pdf->getY() - 6);
+                    }
+                }
+
+                if (!empty($q['subQuestions'])) {
+                    foreach ($q['subQuestions'] as $sqIdx => $sq) {
+                        $sqPrefix = '(' . ($romanLabels[$sqIdx] ?? ($sqIdx + 1)) . ') ';
+                        $sqLines = $pdf->wrapLines($sqPrefix . $sq['text'], $baseSize, $w - 64);
+                        $pdf->ensureSpace(count($sqLines) * $lineHeight + 4);
+                        $sqFirstY = $pdf->getY();
+                        foreach ($sqLines as $li => $sl) {
+                            $pdf->drawText($m + ($li === 0 ? 18 : 34), $pdf->getY(), $sl, $fReg, $baseSize);
+                            if ($li === 0 && $paper['settings']['showMarks'] && !empty($sq['marks'])) {
+                                $pdf->drawRightText($rightX, $sqFirstY, '[' . $sq['marks'] . ']', $fBold, $baseSize - 0.8, [0.22, 0.27, 0.35]);
+                            }
+                            $pdf->setY($pdf->getY() - $lineHeight);
+                        }
+                    }
                 }
             }
 
@@ -1519,11 +1688,15 @@ function buildQuestionPaperHtml(array $paper) {
     .mcq-grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; margin: 4px 0 6px 24px; font-size: 0.94em; }
     .mcq-grid-single { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 6px 24px; font-size: 0.94em; }
     .mcq-grid-vertical { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px 24px; font-size: 0.94em; }
+    .mcq-tick-box { display: inline-block; width: 10px; height: 10px; border: 1.2px solid #334155; border-radius: 1.5px; margin-right: 5px; vertical-align: -1px; }
     .match-table { width: calc(100% - 24px); margin: 6px 0 8px 24px; border-collapse: collapse; font-size: 0.92em; }
     .match-table th, .match-table td { border: 1px solid #94a3b8; padding: 4px 10px; text-align: left; width: 50%; }
     .match-table th { background: #f8fafc; }
     .or-sep { text-align: center; font-weight: bold; font-size: 0.88em; color: #475569; margin: 4px 0; }
     .or-text { margin: 0 0 6px 24px; }
+    .passage-box { margin: 6px 0 8px 24px; padding: 8px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid <?= $tpl === 'modern' ? '#4338ca' : ($tpl === 'primary' ? '#0d9488' : '#334155') ?>; border-radius: 4px; line-height: 1.5; white-space: pre-line; }
+    .passage-subq-list { margin: 4px 0 4px 24px; display: flex; flex-direction: column; gap: 4px; }
+    .passage-subq-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; break-inside: avoid; page-break-inside: avoid; }
     .footer-end { text-align: center; font-style: italic; font-weight: bold; color: #475569; margin-top: 20px; }
     @media print {
         body { background: #fff; padding: 0; }
@@ -1550,11 +1723,15 @@ function buildQuestionPaperHtml(array $paper) {
         </div>
 
         <div class="meta-box">
-            <?php if ($paper['classGrade'] !== '' || $paper['subject'] !== '' || $paper['examDate'] !== ''): ?>
+            <?php
+            $metaRow1 = array_filter([
+                $paper['classGrade'] !== '' ? '<span>' . $esc($labels['class']) . ': ' . $esc($paper['classGrade']) . '</span>' : '',
+                $paper['subject'] !== '' ? '<span>' . $esc($labels['subject']) . ': ' . $esc($paper['subject']) . '</span>' : '',
+                $paper['examDate'] !== '' ? '<span>' . $esc($labels['date']) . ': ' . $esc($paper['examDate']) . '</span>' : '',
+            ]);
+            if (!empty($metaRow1)): ?>
                 <div class="meta-row" style="margin-bottom: 3px;">
-                    <span><?= $paper['classGrade'] !== '' ? $esc($labels['class']) . ': ' . $esc($paper['classGrade']) : '' ?></span>
-                    <span><?= $paper['subject'] !== '' ? $esc($labels['subject']) . ': ' . $esc($paper['subject']) : '' ?></span>
-                    <span><?= $paper['examDate'] !== '' ? $esc($labels['date']) . ': ' . $esc($paper['examDate']) : '' ?></span>
+                    <?= implode("\n                    ", $metaRow1) ?>
                 </div>
             <?php endif; ?>
             <div class="meta-row">
@@ -1594,7 +1771,7 @@ function buildQuestionPaperHtml(array $paper) {
                 <?php endif; ?>
 
                 <?php foreach ($grp['questions'] as $q): ?>
-                    <div class="q-block">
+                    <div class="q-block"<?= $q['type'] === 'unseen_passage' ? ' style="break-inside: auto; page-break-inside: auto;"' : '' ?>>
                         <div class="q-row">
                             <div class="q-body">
                                 <strong><?= $esc($labels['q_prefix']) ?><?= $esc($q['number']) ?>.</strong> <?= $esc($q['text']) ?>
@@ -1622,10 +1799,11 @@ function buildQuestionPaperHtml(array $paper) {
                         <?php if ($q['type'] === 'mcq' && !empty($q['options'])):
                             $layout = $q['optionLayout'] ?? 'two_line';
                             $gridClass = ($layout === 'single_line') ? 'mcq-grid-single' : (($layout === 'vertical') ? 'mcq-grid-vertical' : 'mcq-grid-two');
+                            $hasBox = !empty($q['showOptionBox']);
                         ?>
                             <div class="<?= $gridClass ?>">
                                 <?php foreach ($q['options'] as $idx => $opt): ?>
-                                    <div>(<?= $esc($optLabels[$idx] ?? ($idx + 1)) ?>) <?= $esc($opt) ?></div>
+                                    <div><?php if ($hasBox): ?><span class="mcq-tick-box"></span><?php endif; ?>(<?= $esc($optLabels[$idx] ?? ($idx + 1)) ?>) <?= $esc($opt) ?></div>
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
@@ -1649,6 +1827,24 @@ function buildQuestionPaperHtml(array $paper) {
                         <?php if ($q['type'] === 'long' && !empty($q['orQuestion'])): ?>
                             <div class="or-sep">— <?= $esc($labels['or']) ?> —</div>
                             <div class="or-text"><?= $esc($q['orQuestion']) ?></div>
+                        <?php endif; ?>
+
+                        <?php if ($q['type'] === 'unseen_passage'): ?>
+                            <?php if (!empty($q['passage'])): ?>
+                                <div class="passage-box"><?= $esc($q['passage']) ?></div>
+                            <?php endif; ?>
+                            <?php if (!empty($q['subQuestions'])): ?>
+                                <div class="passage-subq-list">
+                                    <?php foreach ($q['subQuestions'] as $sqIdx => $sq): ?>
+                                        <div class="passage-subq-row">
+                                            <div class="q-body">(<?= $esc($romanLabels[$sqIdx] ?? ($sqIdx + 1)) ?>) <?= $esc($sq['text']) ?></div>
+                                            <?php if ($paper['settings']['showMarks'] && !empty($sq['marks'])): ?>
+                                                <div class="q-marks">[<?= $esc($sq['marks']) ?>]</div>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
@@ -1742,20 +1938,21 @@ function buildQuestionPaperText(array $paper) {
 
             if ($q['type'] === 'mcq' && !empty($q['options'])) {
                 $layout = $q['optionLayout'] ?? 'two_line';
+                $boxPrefix = !empty($q['showOptionBox']) ? '[ ] ' : '';
                 if ($layout === 'vertical') {
                     foreach ($q['options'] as $idx => $opt) {
-                        $lines[] = '    (' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
+                        $lines[] = '    ' . $boxPrefix . '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
                     }
                 } elseif ($layout === 'two_line') {
                     for ($i = 0; $i < count($q['options']); $i += 2) {
-                        $o1 = '(' . ($optLabels[$i] ?? ($i + 1)) . ') ' . $q['options'][$i];
-                        $o2 = isset($q['options'][$i + 1]) ? '(' . ($optLabels[$i + 1] ?? ($i + 2)) . ') ' . $q['options'][$i + 1] : '';
+                        $o1 = $boxPrefix . '(' . ($optLabels[$i] ?? ($i + 1)) . ') ' . $q['options'][$i];
+                        $o2 = isset($q['options'][$i + 1]) ? $boxPrefix . '(' . ($optLabels[$i + 1] ?? ($i + 2)) . ') ' . $q['options'][$i + 1] : '';
                         $lines[] = '    ' . str_pad($o1, 28) . '  ' . $o2;
                     }
                 } else {
                     $optLine = [];
                     foreach ($q['options'] as $idx => $opt) {
-                        $optLine[] = '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
+                        $optLine[] = $boxPrefix . '(' . ($optLabels[$idx] ?? ($idx + 1)) . ') ' . $opt;
                     }
                     $lines[] = '    ' . implode('    ', $optLine);
                 }
@@ -1772,6 +1969,22 @@ function buildQuestionPaperText(array $paper) {
             if ($q['type'] === 'long' && !empty($q['orQuestion'])) {
                 $lines[] = '    --- ' . $labels['or'] . ' ---';
                 $lines[] = '    ' . $q['orQuestion'];
+            }
+
+            if ($q['type'] === 'unseen_passage') {
+                if (!empty($q['passage'])) {
+                    $lines[] = '    ' . str_repeat('-', 56);
+                    foreach (preg_split('/\r\n|\r|\n/', $q['passage']) as $pLine) {
+                        $lines[] = '    ' . $pLine;
+                    }
+                    $lines[] = '    ' . str_repeat('-', 56);
+                }
+                if (!empty($q['subQuestions'])) {
+                    foreach ($q['subQuestions'] as $sqIdx => $sq) {
+                        $sqMarksTxt = ($paper['settings']['showMarks'] && !empty($sq['marks'])) ? ' [' . $sq['marks'] . ']' : '';
+                        $lines[] = '    (' . ($romanLabels[$sqIdx] ?? ($sqIdx + 1)) . ') ' . $sq['text'] . $sqMarksTxt;
+                    }
+                }
             }
         }
     }

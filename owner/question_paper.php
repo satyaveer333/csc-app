@@ -170,9 +170,16 @@ $labelsHi = getPaperLabels('hi');
                         <span>Samples</span>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                     </button>
-                    <div id="sampleMenu" class="hidden absolute right-0 mt-1.5 w-52 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-30 text-xs font-semibold">
-                        <button type="button" onclick="loadSamplePaper('science'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">Science (with Diagram)</button>
-                        <button type="button" onclick="loadSamplePaper('maths'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">Mathematics (Math Symbols)</button>
+                    <div id="sampleMenu" class="hidden absolute right-0 mt-1.5 w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-30 text-xs font-semibold">
+                        <div class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Sample per Template</div>
+                        <button type="button" onclick="loadSamplePaper('classic'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">1. Classic Board Exam (Science)</button>
+                        <button type="button" onclick="loadSamplePaper('modern'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">2. Modern Minimal (Maths)</button>
+                        <button type="button" onclick="loadSamplePaper('boxed'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">3. Formal Institutional Boxed (Social Sci)</button>
+                        <button type="button" onclick="loadSamplePaper('compact'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">4. Compact Unit Test (Computer)</button>
+                        <button type="button" onclick="loadSamplePaper('primary'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">5. Primary / Kids Friendly (EVS + Tick Box)</button>
+                        <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
+                        <div class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">More Subject Samples</div>
+                        <button type="button" onclick="loadSamplePaper('english'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">English (Unseen Passage)</button>
                         <button type="button" onclick="loadSamplePaper('hindi'); closeAllMenus();" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">Hindi Paper (हिन्दी प्रश्न पत्र)</button>
                     </div>
                 </div>
@@ -261,8 +268,11 @@ $labelsHi = getPaperLabels('hi');
                     </div>
 
                     <div>
-                        <label for="examDate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Exam Date</label>
-                        <input type="date" id="examDate" oninput="handleMetaChange()"
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="examDate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Exam Date <span class="font-normal text-slate-400">(Optional)</span></label>
+                            <button type="button" id="clearExamDateBtn" onclick="clearExamDate()" class="hidden text-[11px] text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 font-medium">Clear</button>
+                        </div>
+                        <input type="date" id="examDate" oninput="handleMetaChange()" onchange="handleMetaChange()"
                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                     </div>
                     <div>
@@ -452,13 +462,19 @@ $labelsHi = getPaperLabels('hi');
                         <div id="mcqOptionsBox" class="space-y-2.5 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">MCQ Options</span>
-                                <div class="flex items-center gap-1.5">
-                                    <label for="mcqLayoutSelect" class="text-[11px] text-slate-500 dark:text-slate-400">Option Layout:</label>
-                                    <select id="mcqLayoutSelect" onchange="handleMcqLayoutChange()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-semibold">
-                                        <option value="two_line">Two Lines (2×2)</option>
-                                        <option value="single_line">Single Line (All in 1 row)</option>
-                                        <option value="vertical">Vertical (1 per line)</option>
-                                    </select>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none" title="Show a printable tick box in front of each option (remembered for next MCQ)">
+                                        <input type="checkbox" id="mcqOptionBoxToggle" onchange="handleMcqOptionBoxChange()" class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                        <span>Tick Box (☐)</span>
+                                    </label>
+                                    <div class="flex items-center gap-1.5">
+                                        <label for="mcqLayoutSelect" class="text-[11px] text-slate-500 dark:text-slate-400">Layout:</label>
+                                        <select id="mcqLayoutSelect" onchange="handleMcqLayoutChange()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-semibold">
+                                            <option value="two_line">Two Lines (2×2)</option>
+                                            <option value="single_line">Single Line (All in 1 row)</option>
+                                            <option value="vertical">Vertical (1 per line)</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -495,6 +511,23 @@ $labelsHi = getPaperLabels('hi');
                             <label for="qOrInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Alternative "OR" Question (Optional)</label>
                             <textarea id="qOrInput" rows="2" placeholder="Optional internal choice question..."
                                       class="qp-text-field w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+                        </div>
+
+                        <!-- Unseen Passage Paragraph & Sub-Questions Box -->
+                        <div id="unseenPassageBox" class="hidden space-y-3 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <div>
+                                <label for="qPassageInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Unseen Passage Text <span class="text-red-500">*</span></label>
+                                <textarea id="qPassageInput" rows="5" placeholder="Paste or type the unseen passage / paragraph(s) here..."
+                                          class="qp-text-field w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Questions Based on Passage</span>
+                                    <button type="button" onclick="addPassageSubQuestionRow()" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline">+ Add Question</button>
+                                </div>
+                                <div id="passageSubQuestionsContainer" class="space-y-1.5"></div>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Each sub-question renders as (i), (ii), (iii)... Leave marks at 0 if using only overall passage marks.</p>
+                            </div>
                         </div>
 
                         <!-- Marks & Add Button -->
@@ -717,13 +750,27 @@ $labelsHi = getPaperLabels('hi');
     let lastFocusedTextEl = null;
     let activeMathCat = 'algebra';
 
+    function getRememberedMcqOptionBox() {
+        try {
+            return localStorage.getItem('csc_qp_mcq_option_box') === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function setRememberedMcqOptionBox(enabled) {
+        try {
+            localStorage.setItem('csc_qp_mcq_option_box', enabled ? '1' : '0');
+        } catch (e) {}
+    }
+
     let paperState = {
         schoolName: '',
         schoolSubtitle: '',
         examTitle: '',
         subject: '',
         classGrade: '',
-        examDate: new Date().toISOString().slice(0, 10),
+        examDate: '',
         timeAllowed: '3 Hours',
         marksMode: 'auto',
         manualMaxMarks: 0,
@@ -737,6 +784,7 @@ $labelsHi = getPaperLabels('hi');
             numberingStyle: 'continuous',
             fontSize: 'standard',
             defaultMcqLayout: 'two_line',
+            defaultMcqOptionBox: getRememberedMcqOptionBox(),
             showMarks: true,
             showSectionMarks: true,
             showStudentInfo: false
@@ -807,6 +855,7 @@ $labelsHi = getPaperLabels('hi');
                     numberingStyle: 'continuous',
                     fontSize: 'standard',
                     defaultMcqLayout: 'two_line',
+                    defaultMcqOptionBox: getRememberedMcqOptionBox(),
                     showMarks: true,
                     showSectionMarks: true,
                     showStudentInfo: false
@@ -834,6 +883,7 @@ $labelsHi = getPaperLabels('hi');
         document.getElementById('subject').value = paperState.subject || '';
         document.getElementById('classGrade').value = paperState.classGrade || '';
         document.getElementById('examDate').value = paperState.examDate || '';
+        updateExamDateClearBtn();
         document.getElementById('timeAllowed').value = paperState.timeAllowed || '';
         document.getElementById('instructions').value = paperState.instructions ?? DEFAULT_INSTRUCTIONS_EN;
 
@@ -850,6 +900,7 @@ $labelsHi = getPaperLabels('hi');
         document.getElementById('numberingStyle').value = paperState.settings.numberingStyle || 'continuous';
         document.getElementById('fontSizeSetting').value = paperState.settings.fontSize || 'standard';
         document.getElementById('mcqLayoutSelect').value = paperState.settings.defaultMcqLayout || 'two_line';
+        document.getElementById('mcqOptionBoxToggle').checked = !!paperState.settings.defaultMcqOptionBox;
         document.getElementById('showMarks').checked = paperState.settings.showMarks !== false;
         document.getElementById('showSectionMarks').checked = paperState.settings.showSectionMarks !== false;
         document.getElementById('showStudentInfo').checked = !!paperState.settings.showStudentInfo;
@@ -873,6 +924,7 @@ $labelsHi = getPaperLabels('hi');
         paperState.subject = document.getElementById('subject').value;
         paperState.classGrade = document.getElementById('classGrade').value;
         paperState.examDate = document.getElementById('examDate').value;
+        updateExamDateClearBtn();
         paperState.timeAllowed = document.getElementById('timeAllowed').value;
         paperState.instructions = document.getElementById('instructions').value;
         paperState.marksMode = document.getElementById('manualMarksToggle').checked ? 'manual' : 'auto';
@@ -889,6 +941,20 @@ $labelsHi = getPaperLabels('hi');
         document.getElementById('previewTemplateSelect').value = paperState.settings.template;
         renderOutline();
         persistToLocalStorage();
+    }
+
+    function updateExamDateClearBtn() {
+        const btn = document.getElementById('clearExamDateBtn');
+        const input = document.getElementById('examDate');
+        if (!btn || !input) return;
+        btn.classList.toggle('hidden', !input.value);
+    }
+
+    function clearExamDate() {
+        const input = document.getElementById('examDate');
+        if (!input) return;
+        input.value = '';
+        handleMetaChange();
     }
 
     function handleLanguageChange() {
@@ -917,6 +983,13 @@ $labelsHi = getPaperLabels('hi');
 
     function handleMcqLayoutChange() {
         paperState.settings.defaultMcqLayout = document.getElementById('mcqLayoutSelect').value;
+        persistToLocalStorage();
+    }
+
+    function handleMcqOptionBoxChange() {
+        const enabled = document.getElementById('mcqOptionBoxToggle').checked;
+        paperState.settings.defaultMcqOptionBox = enabled;
+        setRememberedMcqOptionBox(enabled);
         persistToLocalStorage();
     }
 
@@ -1190,38 +1263,65 @@ $labelsHi = getPaperLabels('hi');
         document.getElementById('mcqOptionsBox').classList.toggle('hidden', type !== 'mcq');
         document.getElementById('matchPairsBox').classList.toggle('hidden', type !== 'match');
         document.getElementById('longOrBox').classList.toggle('hidden', type !== 'long');
+        document.getElementById('unseenPassageBox').classList.toggle('hidden', type !== 'unseen_passage');
         document.getElementById('insertBlankBtn').classList.toggle('hidden', type !== 'fill_blank');
 
         const helpers = {
-            mcq: 'Write the question and options. Choose Single Line or Two Lines layout.',
+            mcq: 'Write the question and options. Choose Layout or Tick Box (☐) — remembered for the next MCQ.',
             fill_blank: 'Write the sentence and use _____ or [blank] where the blank should appear.',
             true_false: 'Just write the statement — [ True / False ] is added automatically.',
             match: 'Enter Column A and Column B pairs — rendered as a clean two-column table.',
             very_short: 'Write a one-word / one-sentence question.',
             short: 'Write a brief answer question.',
-            long: 'Write a detailed/essay question (plus optional OR choice).'
+            long: 'Write a detailed/essay question (plus optional OR choice).',
+            unseen_passage: 'Write the passage text and add comprehension sub-questions below it.'
         };
         document.getElementById('qTypeHelperText').textContent = helpers[type] || '';
 
         const labelMap = {
             match: 'Heading / Instruction (e.g. Match the following:)',
-            true_false: 'Statement *',
-            fill_blank: 'Sentence with Blank *'
+            true_false: 'Statement',
+            fill_blank: 'Sentence with Blank',
+            unseen_passage: 'Passage Heading / Instruction'
         };
         document.getElementById('qTextLabel').innerHTML = (labelMap[type] || 'Write Question') + ' <span class="text-red-500">*</span>';
+
+        const bulkInput = document.getElementById('bulkTextInput');
+        if (bulkInput) {
+            bulkInput.placeholder = (type === 'unseen_passage')
+                ? "Paste passage first, then --- on a new line, then sub-questions (one per line):\nSolar energy comes from the sun...\n---\nWhat is solar energy?\nName two uses of solar energy."
+                : "Write or paste one question per line...\nFor MCQ, separate options with | like:\nWhat is H2O? | Water | Oxygen | Gold | Salt";
+        }
 
         if (!editingQuestionId) {
             const rememberedMarks = paperState.typeMarks[type] ?? TYPE_META[type].default_marks;
             document.getElementById('qMarksInput').value = rememberedMarks;
             document.getElementById('bulkMarksInput').value = rememberedMarks;
+            if (type === 'mcq') {
+                document.getElementById('mcqLayoutSelect').value = paperState.settings.defaultMcqLayout || 'two_line';
+                document.getElementById('mcqOptionBoxToggle').checked = !!paperState.settings.defaultMcqOptionBox;
+            }
         }
 
         if (type === 'match' && document.getElementById('matchPairsContainer').children.length === 0) {
             initDefaultMatchRows();
         }
-        if (type === 'match' && document.getElementById('qTextInput').value.trim() === '') {
-            document.getElementById('qTextInput').value = paperState.settings.language === 'hi' ? 'निम्नलिखित का मिलान कीजिए:' : 'Match Column A with Column B:';
-        } else if (type !== 'match' && (document.getElementById('qTextInput').value.trim() === 'Match Column A with Column B:' || document.getElementById('qTextInput').value.trim() === 'निम्नलिखित का मिलान कीजिए:')) {
+        if (type === 'unseen_passage' && document.getElementById('passageSubQuestionsContainer').children.length === 0) {
+            initDefaultPassageSubQuestions();
+        }
+
+        const curText = document.getElementById('qTextInput').value.trim();
+        const matchDefEn = 'Match Column A with Column B:';
+        const matchDefHi = 'निम्नलिखित का मिलान कीजिए:';
+        const passDefEn = 'Read the following passage carefully and answer the questions below:';
+        const passDefHi = 'निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर प्रश्नों के उत्तर लिखिए:';
+        const isAutoPrompt = [matchDefEn, matchDefHi, passDefEn, passDefHi].includes(curText);
+
+        if (type === 'match' && (curText === '' || isAutoPrompt)) {
+            document.getElementById('qTextInput').value = paperState.settings.language === 'hi' ? matchDefHi : matchDefEn;
+        } else if (type === 'unseen_passage' && (curText === '' || isAutoPrompt)) {
+            document.getElementById('qTextInput').value = paperState.settings.language === 'hi' ? passDefHi : passDefEn;
+        } else if (type !== 'match' && type !== 'unseen_passage' && isAutoPrompt) {
             document.getElementById('qTextInput').value = '';
         }
     }
@@ -1255,20 +1355,74 @@ $labelsHi = getPaperLabels('hi');
         for (let i = 0; i < 4; i++) addMatchPairRow();
     }
 
+    function addPassageSubQuestionRow(qVal = '', marksVal = '1') {
+        const container = document.getElementById('passageSubQuestionsContainer');
+        const row = document.createElement('div');
+        row.className = 'passage-sq-row flex items-center gap-1.5';
+        row.innerHTML = `
+            <input type="text" placeholder="Sub-question based on passage..." value="${escapeHtml(qVal)}" class="qp-text-field passage-sq-text flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs">
+            <input type="number" min="0" step="0.5" value="${escapeHtml(marksVal)}" title="Sub-question marks" oninput="recalcPassageMarksFromSubQuestions()" class="passage-sq-marks w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-center">
+            <button type="button" onclick="this.parentElement.remove(); recalcPassageMarksFromSubQuestions();" class="p-1 text-slate-400 hover:text-red-500" title="Remove question">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        `;
+        container.appendChild(row);
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function initDefaultPassageSubQuestions() {
+        const container = document.getElementById('passageSubQuestionsContainer');
+        container.innerHTML = '';
+        for (let i = 0; i < 3; i++) addPassageSubQuestionRow('', '1');
+    }
+
+    function recalcPassageMarksFromSubQuestions() {
+        if (selectedType !== 'unseen_passage') return;
+        const rows = document.querySelectorAll('#passageSubQuestionsContainer .passage-sq-row');
+        let filledSum = 0;
+        let hasFilled = false;
+        let allSum = 0;
+        rows.forEach(row => {
+            const txt = row.querySelector('.passage-sq-text').value.trim();
+            const m = Math.max(0, parseFloat(row.querySelector('.passage-sq-marks').value || '0') || 0);
+            allSum += m;
+            if (txt !== '') {
+                hasFilled = true;
+                filledSum += m;
+            }
+        });
+        const total = hasFilled ? filledSum : allSum;
+        if (total > 0) {
+            document.getElementById('qMarksInput').value = Number.isInteger(total) ? total : Number(total.toFixed(1));
+        }
+    }
+
     function clearSingleQuestionInputs() {
         const isMatch = selectedType === 'match';
-        document.getElementById('qTextInput').value = isMatch ? (paperState.settings.language === 'hi' ? 'निम्नलिखित का मिलान कीजिए:' : 'Match Column A with Column B:') : '';
+        const isPassage = selectedType === 'unseen_passage';
+        if (isMatch) {
+            document.getElementById('qTextInput').value = paperState.settings.language === 'hi' ? 'निम्नलिखित का मिलान कीजिए:' : 'Match Column A with Column B:';
+        } else if (isPassage) {
+            document.getElementById('qTextInput').value = paperState.settings.language === 'hi'
+                ? 'निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर प्रश्नों के उत्तर लिखिए:'
+                : 'Read the following passage carefully and answer the questions below:';
+        } else {
+            document.getElementById('qTextInput').value = '';
+        }
         document.getElementById('mcqOptA').value = '';
         document.getElementById('mcqOptB').value = '';
         document.getElementById('mcqOptC').value = '';
         document.getElementById('mcqOptD').value = '';
         document.getElementById('qOrInput').value = '';
+        document.getElementById('qPassageInput').value = '';
         clearQuestionImage();
         initDefaultMatchRows();
+        initDefaultPassageSubQuestions();
         // Keep the user's updated marks for this question type!
         const rememberedMarks = paperState.typeMarks[selectedType] ?? TYPE_META[selectedType].default_marks;
         document.getElementById('qMarksInput').value = rememberedMarks;
         document.getElementById('mcqLayoutSelect').value = paperState.settings.defaultMcqLayout || 'two_line';
+        document.getElementById('mcqOptionBoxToggle').checked = !!paperState.settings.defaultMcqOptionBox;
     }
 
     function submitSingleQuestion() {
@@ -1305,6 +1459,29 @@ $labelsHi = getPaperLabels('hi');
             }
             newQ.text = text || (paperState.settings.language === 'hi' ? 'निम्नलिखित का मिलान कीजिए:' : 'Match Column A with Column B:');
             newQ.pairs = pairs;
+        } else if (selectedType === 'unseen_passage') {
+            const passage = document.getElementById('qPassageInput').value.trim();
+            const subQuestions = [];
+            document.querySelectorAll('#passageSubQuestionsContainer .passage-sq-row').forEach(row => {
+                const sqText = row.querySelector('.passage-sq-text').value.trim();
+                const sqMarks = Math.max(0, parseFloat(row.querySelector('.passage-sq-marks').value || '0') || 0);
+                if (sqText) {
+                    subQuestions.push({
+                        text: sqText,
+                        marks: Number.isInteger(sqMarks) ? sqMarks : Number(sqMarks.toFixed(1))
+                    });
+                }
+            });
+            if (!passage && subQuestions.length === 0 && !newQ.image) {
+                showToast('Please enter the unseen passage text or add at least one sub-question.', 'error');
+                document.getElementById('qPassageInput').focus();
+                return;
+            }
+            newQ.text = text || (paperState.settings.language === 'hi'
+                ? 'निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर प्रश्नों के उत्तर लिखिए:'
+                : 'Read the following passage carefully and answer the questions below:');
+            newQ.passage = passage;
+            newQ.subQuestions = subQuestions;
         } else {
             if (!text && !newQ.image) {
                 showToast('Please write the question text or attach an image.', 'error');
@@ -1327,7 +1504,10 @@ $labelsHi = getPaperLabels('hi');
             }
             newQ.options = options;
             newQ.optionLayout = document.getElementById('mcqLayoutSelect').value || 'two_line';
+            newQ.showOptionBox = document.getElementById('mcqOptionBoxToggle').checked;
             paperState.settings.defaultMcqLayout = newQ.optionLayout;
+            paperState.settings.defaultMcqOptionBox = newQ.showOptionBox;
+            setRememberedMcqOptionBox(newQ.showOptionBox);
         }
 
         if (selectedType === 'long') {
@@ -1387,8 +1567,47 @@ $labelsHi = getPaperLabels('hi');
             return;
         }
 
+        if (selectedType === 'unseen_passage') {
+            const sections = raw.split(/\r?\n\s*---+\s*\r?\n/);
+            let passageText = '';
+            let sqLines = [];
+            if (sections.length >= 2) {
+                passageText = sections[0].trim();
+                sqLines = sections.slice(1).join('\n').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            } else {
+                const paraSplit = raw.trim().split(/\r?\n\s*\r?\n/);
+                if (paraSplit.length >= 2) {
+                    passageText = paraSplit[0].trim();
+                    sqLines = paraSplit.slice(1).join('\n').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                } else {
+                    passageText = raw.trim();
+                }
+            }
+            const subQuestions = sqLines.map(l => ({
+                text: l.replace(/^(?:Q\.?\s*\d+[\.\):]|प्र\.?\s*\d+[\.\):]|\([ivx]+\)|\([a-z]\)|\d+[\.\)])\s*/i, '').trim(),
+                marks: 0
+            })).filter(sq => sq.text !== '');
+
+            paperState.questions.push({
+                id: generateId(),
+                type: 'unseen_passage',
+                text: paperState.settings.language === 'hi'
+                    ? 'निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर प्रश्नों के उत्तर लिखिए:'
+                    : 'Read the following passage carefully and answer the questions below:',
+                marks,
+                passage: passageText,
+                subQuestions
+            });
+            document.getElementById('bulkTextInput').value = '';
+            renderOutline();
+            persistToLocalStorage();
+            showToast(`Added Unseen Passage with ${subQuestions.length} sub-question(s).`);
+            return;
+        }
+
         let added = 0;
         const defaultLayout = paperState.settings.defaultMcqLayout || 'two_line';
+        const defaultOptionBox = !!paperState.settings.defaultMcqOptionBox;
         lines.forEach(line => {
             let cleaned = line.replace(/^(?:Q\.?\s*\d+[\.\):]|प्र\.?\s*\d+[\.\):]|\d+[\.\)])\s*/i, '').trim();
             if (!cleaned) return;
@@ -1400,6 +1619,7 @@ $labelsHi = getPaperLabels('hi');
                     text: parts[0],
                     marks,
                     optionLayout: defaultLayout,
+                    showOptionBox: defaultOptionBox,
                     options: parts.length >= 3 ? parts.slice(1) : ['Option A', 'Option B', 'Option C', 'Option D']
                 });
                 added++;
@@ -1451,6 +1671,7 @@ $labelsHi = getPaperLabels('hi');
             document.getElementById('mcqOptC').value = opts[2] || '';
             document.getElementById('mcqOptD').value = opts[3] || '';
             document.getElementById('mcqLayoutSelect').value = q.optionLayout || 'two_line';
+            document.getElementById('mcqOptionBoxToggle').checked = !!q.showOptionBox;
         } else if (q.type === 'match') {
             const container = document.getElementById('matchPairsContainer');
             container.innerHTML = '';
@@ -1458,6 +1679,12 @@ $labelsHi = getPaperLabels('hi');
             if (container.children.length === 0) initDefaultMatchRows();
         } else if (q.type === 'long') {
             document.getElementById('qOrInput').value = q.orQuestion || '';
+        } else if (q.type === 'unseen_passage') {
+            document.getElementById('qPassageInput').value = q.passage || '';
+            const sqContainer = document.getElementById('passageSubQuestionsContainer');
+            sqContainer.innerHTML = '';
+            (q.subQuestions || []).forEach(sq => addPassageSubQuestionRow(sq.text || '', sq.marks ?? 0));
+            if (sqContainer.children.length === 0) initDefaultPassageSubQuestions();
         }
 
         document.getElementById('qTextInput').focus();
@@ -1695,9 +1922,13 @@ $labelsHi = getPaperLabels('hi');
                         Select a question type on the left and write your question. You can customize every group's heading (like "Do any 4"), attach images, use Math symbols, or type Hindi using Barahkhadi.
                     </p>
                     <div class="mt-4 flex flex-wrap justify-center gap-2">
-                        <button type="button" onclick="loadSamplePaper('science')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 transition">Science Sample</button>
-                        <button type="button" onclick="loadSamplePaper('maths')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition">Maths Sample</button>
-                        <button type="button" onclick="loadSamplePaper('hindi')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 transition">Hindi Sample</button>
+                        <button type="button" onclick="loadSamplePaper('classic')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 transition">Classic (Science)</button>
+                        <button type="button" onclick="loadSamplePaper('modern')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition">Modern (Maths)</button>
+                        <button type="button" onclick="loadSamplePaper('boxed')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 hover:bg-slate-200 transition">Boxed (Social Sci)</button>
+                        <button type="button" onclick="loadSamplePaper('compact')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 hover:bg-cyan-100 transition">Compact (Unit Test)</button>
+                        <button type="button" onclick="loadSamplePaper('primary')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 transition">Primary (Kids)</button>
+                        <button type="button" onclick="loadSamplePaper('english')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">English Passage</button>
+                        <button type="button" onclick="loadSamplePaper('hindi')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 hover:bg-orange-100 transition">Hindi Paper</button>
                     </div>
                 </div>
             `;
@@ -1759,9 +1990,12 @@ $labelsHi = getPaperLabels('hi');
                 if (q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 0) {
                     const layoutLabel = q.optionLayout === 'single_line' ? '1-line' : (q.optionLayout === 'vertical' ? 'vertical' : '2-line');
                     const gridCls = q.optionLayout === 'single_line' ? 'flex flex-wrap gap-x-4 gap-y-1' : (q.optionLayout === 'vertical' ? 'flex flex-col gap-0.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-1');
+                    const boxOutlineHtml = q.showOptionBox
+                        ? `<span class="inline-block w-2.5 h-2.5 border border-slate-500 dark:border-slate-400 rounded-[2px] align-middle mr-1"></span>`
+                        : '';
                     subHtml += `<div class="${gridCls} mt-1.5 pl-6 text-xs text-slate-600 dark:text-slate-300">`
-                        + q.options.map((o, oi) => `<div><span class="font-semibold">(${optLetters[oi] || (oi + 1)})</span> ${escapeHtml(o)}</div>`).join('')
-                        + `</div><div class="pl-6 mt-0.5 text-[10px] text-slate-400">MCQ layout: ${layoutLabel}</div>`;
+                        + q.options.map((o, oi) => `<div>${boxOutlineHtml}<span class="font-semibold">(${optLetters[oi] || (oi + 1)})</span> ${escapeHtml(o)}</div>`).join('')
+                        + `</div><div class="pl-6 mt-0.5 text-[10px] text-slate-400">MCQ layout: ${layoutLabel}${q.showOptionBox ? ' • Tick Box' : ''}</div>`;
                 } else if (q.type === 'true_false') {
                     subHtml += `<div class="pl-6 mt-1"><span class="inline-block px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300">[ ${escapeHtml(arranged.labels.true_false)} ]</span></div>`;
                 } else if (q.type === 'match' && Array.isArray(q.pairs)) {
@@ -1770,6 +2004,15 @@ $labelsHi = getPaperLabels('hi');
                         + `</div>`;
                 } else if (q.type === 'long' && q.orQuestion) {
                     subHtml += `<div class="pl-6 mt-1.5 text-xs text-slate-500 dark:text-slate-400"><span class="font-bold">${escapeHtml(arranged.labels.or)}:</span> ${escapeHtml(q.orQuestion)}</div>`;
+                } else if (q.type === 'unseen_passage') {
+                    if (q.passage) {
+                        subHtml += `<div class="ml-6 mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 border-l-4 border-l-violet-500 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(q.passage)}</div>`;
+                    }
+                    if (Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
+                        subHtml += `<div class="pl-6 mt-2 space-y-1 text-xs text-slate-700 dark:text-slate-200">`
+                            + q.subQuestions.map((sq, sqIdx) => `<div class="flex items-start justify-between gap-2"><span><span class="font-semibold">(${romans[sqIdx] || (sqIdx + 1)})</span> ${escapeHtml(sq.text)}</span>${sq.marks ? `<span class="text-[11px] font-semibold text-slate-500 shrink-0">[${sq.marks}]</span>` : ''}</div>`).join('')
+                            + `</div>`;
+                    }
                 }
 
                 html += `
@@ -1832,6 +2075,12 @@ $labelsHi = getPaperLabels('hi');
         const qGap = (tpl === 'compact') ? '5px' : '9px';
         const grpGap = (tpl === 'compact') ? '10px' : '16px';
 
+        const metaRow1Items = [
+            arranged.classGrade ? `<span>${escapeHtml(labels.class)}: ${escapeHtml(arranged.classGrade)}</span>` : '',
+            arranged.subject ? `<span>${escapeHtml(labels.subject)}: ${escapeHtml(arranged.subject)}</span>` : '',
+            arranged.examDate ? `<span>${escapeHtml(labels.date)}: ${escapeHtml(arranged.examDate)}</span>` : ''
+        ].filter(Boolean);
+
         let html = `<div class="sheet-inner" style="${outerWrapperStyle}">`;
         html += `
             <div style="${headerStyle}">
@@ -1841,11 +2090,9 @@ $labelsHi = getPaperLabels('hi');
             </div>
 
             <div style="${metaStyle}">
-                ${(arranged.classGrade || arranged.subject || arranged.examDate) ? `
+                ${metaRow1Items.length > 0 ? `
                     <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:3px; flex-wrap:wrap;">
-                        <span>${arranged.classGrade ? escapeHtml(labels.class) + ': ' + escapeHtml(arranged.classGrade) : ''}</span>
-                        <span>${arranged.subject ? escapeHtml(labels.subject) + ': ' + escapeHtml(arranged.subject) : ''}</span>
-                        <span>${arranged.examDate ? escapeHtml(labels.date) + ': ' + escapeHtml(arranged.examDate) : ''}</span>
+                        ${metaRow1Items.join('')}
                     </div>
                 ` : ''}
                 <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
@@ -1892,8 +2139,12 @@ $labelsHi = getPaperLabels('hi');
                     ? `[ ${escapeHtml(labels.true_false)} ]${marksText ? ' &nbsp;' + marksText : ''}`
                     : marksText;
 
+                const qBreakStyle = q.type === 'unseen_passage'
+                    ? 'break-inside:auto; page-break-inside:auto;'
+                    : 'break-inside:avoid; page-break-inside:avoid;';
+
                 html += `
-                    <div class="q-block" style="margin-bottom:${qGap}; break-inside:avoid; page-break-inside:avoid;">
+                    <div class="q-block" style="margin-bottom:${qGap}; ${qBreakStyle}">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
                             <div style="flex:1;"><strong>${escapeHtml(labels.q_prefix)}${q.number}.</strong> ${escapeHtml(q.displayText)}</div>
                             ${rightCol ? `<div style="font-weight:bold; white-space:nowrap; font-size:0.9em; color:#334155;">${rightCol}</div>` : ''}
@@ -1912,22 +2163,25 @@ $labelsHi = getPaperLabels('hi');
 
                 if (q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 0) {
                     const layout = q.optionLayout || 'two_line';
+                    const tickBoxHtml = q.showOptionBox
+                        ? `<span style="display:inline-block; width:10px; height:10px; border:1.2px solid #334155; border-radius:1.5px; margin-right:5px; vertical-align:-1px;"></span>`
+                        : '';
                     if (layout === 'single_line') {
                         html += `
                             <div style="display:flex; flex-wrap:wrap; gap:4px 20px; margin:4px 0 6px 24px; font-size:0.93em;">
-                                ${q.options.map((opt, idx) => `<span>(${optLetters[idx] || (idx + 1)}) ${escapeHtml(opt)}</span>`).join('')}
+                                ${q.options.map((opt, idx) => `<span>${tickBoxHtml}(${optLetters[idx] || (idx + 1)}) ${escapeHtml(opt)}</span>`).join('')}
                             </div>
                         `;
                     } else if (layout === 'vertical') {
                         html += `
                             <div style="display:flex; flex-direction:column; gap:2px; margin:4px 0 6px 24px; font-size:0.93em;">
-                                ${q.options.map((opt, idx) => `<div>(${optLetters[idx] || (idx + 1)}) ${escapeHtml(opt)}</div>`).join('')}
+                                ${q.options.map((opt, idx) => `<div>${tickBoxHtml}(${optLetters[idx] || (idx + 1)}) ${escapeHtml(opt)}</div>`).join('')}
                             </div>
                         `;
                     } else {
                         html += `
                             <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:3px 18px; margin:4px 0 6px 24px; font-size:0.93em;">
-                                ${q.options.map((opt, idx) => `<div>(${optLetters[idx] || (idx + 1)}) ${escapeHtml(opt)}</div>`).join('')}
+                                ${q.options.map((opt, idx) => `<div>${tickBoxHtml}(${optLetters[idx] || (idx + 1)}) ${escapeHtml(opt)}</div>`).join('')}
                             </div>
                         `;
                     }
@@ -1959,6 +2213,27 @@ $labelsHi = getPaperLabels('hi');
                         <div style="text-align:center; font-weight:bold; font-size:0.85em; color:#475569; margin:3px 0;">— ${escapeHtml(labels.or)} —</div>
                         <div style="margin-left:24px;">${escapeHtml(q.orQuestion)}</div>
                     `;
+                }
+
+                if (q.type === 'unseen_passage') {
+                    if (q.passage) {
+                        html += `<div style="margin:6px 0 8px 24px; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-left:3px solid ${grpBorder}; border-radius:4px; line-height:1.5; white-space:pre-line;">${escapeHtml(q.passage)}</div>`;
+                    }
+                    if (Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
+                        html += `<div style="margin:4px 0 4px 24px; display:flex; flex-direction:column; gap:4px;">`;
+                        q.subQuestions.forEach((sq, sqIdx) => {
+                            const sqMarksHtml = (paperState.settings.showMarks && Number(sq.marks) > 0)
+                                ? `<div style="font-weight:bold; white-space:nowrap; font-size:0.9em; color:#334155;">[${escapeHtml(sq.marks)}]</div>`
+                                : '';
+                            html += `
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; break-inside:avoid; page-break-inside:avoid;">
+                                    <div style="flex:1;">(${escapeHtml(romans[sqIdx] || (sqIdx + 1))}) ${escapeHtml(sq.text)}</div>
+                                    ${sqMarksHtml}
+                                </div>
+                            `;
+                        });
+                        html += `</div>`;
+                    }
                 }
 
                 html += `</div>`;
@@ -2226,6 +2501,17 @@ $labelsHi = getPaperLabels('hi');
             const parsed = JSON.parse(found.paper_json);
             activePaperId = Number(found.id);
             paperState = Object.assign({}, paperState, parsed);
+            paperState.settings = Object.assign({
+                template: 'classic',
+                language: 'en',
+                numberingStyle: 'continuous',
+                fontSize: 'standard',
+                defaultMcqLayout: 'two_line',
+                defaultMcqOptionBox: getRememberedMcqOptionBox(),
+                showMarks: true,
+                showSectionMarks: true,
+                showStudentInfo: false
+            }, parsed.settings || {});
             paperState.typeMarks = Object.assign(defaultTypeMarksMap(), parsed.typeMarks || {});
             syncInputsFromState();
             renderOutline();
@@ -2287,12 +2573,13 @@ $labelsHi = getPaperLabels('hi');
         return c.toDataURL('image/png');
     }
 
-    function loadSamplePaper(preset = 'science') {
+    function loadSamplePaper(preset = 'classic') {
         if (paperState.questions.length > 0 && !confirm('Replace current questions with a sample paper?')) {
             return;
         }
         activePaperId = 0;
         const diagUrl = makeSampleDiagramDataUrl();
+        const rememberedBox = getRememberedMcqOptionBox();
 
         if (preset === 'hindi') {
             paperState = {
@@ -2321,6 +2608,7 @@ $labelsHi = getPaperLabels('hi');
                     numberingStyle: 'continuous',
                     fontSize: 'standard',
                     defaultMcqLayout: 'single_line',
+                    defaultMcqOptionBox: rememberedBox,
                     showMarks: true,
                     showSectionMarks: true,
                     showStudentInfo: true
@@ -2335,7 +2623,187 @@ $labelsHi = getPaperLabels('hi');
                     { id: generateId(), type: 'long', text: '“स्वच्छ भारत अभियान” विषय पर संक्षिप्त निबंध लिखिए।', marks: 5, orQuestion: 'अपने विद्यालय के प्राचार्य को दो दिन के अवकाश हेतु प्रार्थना पत्र लिखिए।' }
                 ]
             };
-        } else if (preset === 'maths') {
+        } else if (preset === 'english') {
+            paperState = {
+                schoolName: 'St. Xavier Senior Secondary School',
+                schoolSubtitle: 'Affiliated to CBSE, New Delhi | Station Road',
+                examTitle: 'Mid-Term English Assessment 2026-27',
+                subject: 'English',
+                classGrade: 'Class VIII',
+                examDate: '',
+                timeAllowed: '2 Hours 30 Mins',
+                marksMode: 'auto',
+                manualMaxMarks: 0,
+                instructions: DEFAULT_INSTRUCTIONS_EN,
+                typeMarks: defaultTypeMarksMap(),
+                groupOrder: ['unseen_passage', ...TYPE_ORDER.filter(t => t !== 'unseen_passage')],
+                groupMeta: {
+                    unseen_passage: {
+                        heading: 'Reading Comprehension (Unseen Passage)',
+                        instruction: 'Read the passage carefully and answer all questions that follow.',
+                        customMarksLabel: ''
+                    }
+                },
+                settings: {
+                    template: 'classic',
+                    language: 'en',
+                    numberingStyle: 'continuous',
+                    fontSize: 'standard',
+                    defaultMcqLayout: 'single_line',
+                    defaultMcqOptionBox: rememberedBox,
+                    showMarks: true,
+                    showSectionMarks: true,
+                    showStudentInfo: true
+                },
+                questions: [
+                    {
+                        id: generateId(),
+                        type: 'unseen_passage',
+                        text: 'Read the following passage carefully and answer the questions below:',
+                        marks: 5,
+                        passage: 'Trees are among the most valuable gifts of nature to humanity. They purify the air we breathe by absorbing carbon dioxide and releasing oxygen. Their roots hold the soil together, preventing soil erosion and reducing the impact of floods.\n\nBeyond environmental benefits, trees provide shade, fruits, timber, and shelter for countless birds and animals. Planting and protecting trees is one of the simplest yet most effective steps we can take to build a healthier planet for future generations.',
+                        subQuestions: [
+                            { text: 'How do trees purify the air we breathe?', marks: 1 },
+                            { text: 'How do tree roots help protect the soil?', marks: 1 },
+                            { text: 'Mention any three useful things or benefits trees provide.', marks: 2 },
+                            { text: 'Give a suitable title to the passage.', marks: 1 }
+                        ]
+                    },
+                    { id: generateId(), type: 'fill_blank', text: 'She __________ (write) a letter to her grandmother yesterday.', marks: 1 },
+                    { id: generateId(), type: 'short', text: 'Why is regular reading considered a good habit for students?', marks: 2 },
+                    { id: generateId(), type: 'long', text: 'Write a paragraph on "Importance of Time Management for Students".', marks: 5, orQuestion: 'Write an application to your Principal requesting three days of leave for attending a family wedding.' }
+                ]
+            };
+        } else if (preset === 'boxed') {
+            paperState = {
+                schoolName: 'Kendriya Model Senior Secondary School',
+                schoolSubtitle: 'Recognized by State Board | Institutional Campus, Sector 4',
+                examTitle: 'Annual Board Practice Examination 2026-27',
+                subject: 'Social Science',
+                classGrade: 'Class X',
+                examDate: '',
+                timeAllowed: '3 Hours',
+                marksMode: 'auto',
+                manualMaxMarks: 0,
+                instructions: [
+                    'All sections are compulsory.',
+                    'Marks are indicated against each question.',
+                    'Write answers neatly and support long answers with relevant points.'
+                ].join('\n'),
+                typeMarks: Object.assign(defaultTypeMarksMap(), { mcq: 1, short: 3, long: 5 }),
+                groupOrder: [...TYPE_ORDER],
+                groupMeta: {
+                    short: {
+                        heading: 'Short Answer Questions',
+                        instruction: 'Attempt any 2 questions in 60–80 words each:',
+                        customMarksLabel: ''
+                    }
+                },
+                settings: {
+                    template: 'boxed',
+                    language: 'en',
+                    numberingStyle: 'continuous',
+                    fontSize: 'standard',
+                    defaultMcqLayout: 'two_line',
+                    defaultMcqOptionBox: rememberedBox,
+                    showMarks: true,
+                    showSectionMarks: true,
+                    showStudentInfo: true
+                },
+                questions: [
+                    { id: generateId(), type: 'mcq', text: 'In which year did the Dandi Salt March begin?', marks: 1, optionLayout: 'single_line', options: ['1928', '1930', '1932', '1942'] },
+                    { id: generateId(), type: 'mcq', text: 'Which type of soil is ideal for growing cotton in India?', marks: 1, optionLayout: 'two_line', options: ['Alluvial Soil', 'Black Soil', 'Laterite Soil', 'Desert Soil'] },
+                    { id: generateId(), type: 'fill_blank', text: 'The Constitution of India came into force on __________.', marks: 1 },
+                    { id: generateId(), type: 'match', text: 'Match the leaders/terms in Column A with Column B:', marks: 4, pairs: [{ left: 'Chipko Movement', right: 'Forest Conservation' }, { left: 'Reserve Bank of India', right: 'Central Bank' }, { left: 'Panchayati Raj', right: 'Local Self-Government' }, { left: 'Bhakra Nangal', right: 'Multipurpose Dam' }] },
+                    { id: generateId(), type: 'short', text: 'Explain any three causes of the Non-Cooperation Movement.', marks: 3 },
+                    { id: generateId(), type: 'short', text: 'Distinguish between renewable and non-renewable resources with examples.', marks: 3 },
+                    { id: generateId(), type: 'long', text: 'Describe the main features of federal government in India.', marks: 5, orQuestion: 'Explain the role of Self-Help Groups (SHGs) in rural credit and women empowerment.' }
+                ]
+            };
+        } else if (preset === 'compact') {
+            paperState = {
+                schoolName: 'Apex Career Coaching & High School',
+                schoolSubtitle: 'Weekly Evaluation Series | Wing B',
+                examTitle: 'Weekly Unit Test — Computer Science',
+                subject: 'Computer Science',
+                classGrade: 'Class IX',
+                examDate: '',
+                timeAllowed: '45 Mins',
+                marksMode: 'auto',
+                manualMaxMarks: 0,
+                instructions: 'All questions are compulsory. Attempt neatly in the space provided.',
+                typeMarks: Object.assign(defaultTypeMarksMap(), { mcq: 1, fill_blank: 1, true_false: 1, very_short: 2 }),
+                groupOrder: [...TYPE_ORDER],
+                groupMeta: {},
+                settings: {
+                    template: 'compact',
+                    language: 'en',
+                    numberingStyle: 'continuous',
+                    fontSize: 'compact',
+                    defaultMcqLayout: 'single_line',
+                    defaultMcqOptionBox: rememberedBox,
+                    showMarks: true,
+                    showSectionMarks: true,
+                    showStudentInfo: true
+                },
+                questions: [
+                    { id: generateId(), type: 'mcq', text: 'Which of the following is volatile memory?', marks: 1, optionLayout: 'single_line', options: ['ROM', 'RAM', 'SSD', 'DVD'] },
+                    { id: generateId(), type: 'mcq', text: '1 Kilobyte (KB) equals:', marks: 1, optionLayout: 'single_line', options: ['1000 bits', '1024 bytes', '512 bytes', '2048 bytes'] },
+                    { id: generateId(), type: 'mcq', text: 'HTML stands for:', marks: 1, optionLayout: 'two_line', options: ['HyperText Markup Language', 'HighText Machine Language', 'Hyperlink Text Mode', 'Home Tool Markup Language'] },
+                    { id: generateId(), type: 'fill_blank', text: 'The brain of the computer is the __________.', marks: 1 },
+                    { id: generateId(), type: 'fill_blank', text: 'Shortcut key to copy selected text is __________.', marks: 1 },
+                    { id: generateId(), type: 'true_false', text: 'Linux is an open-source operating system.', marks: 1 },
+                    { id: generateId(), type: 'true_false', text: 'A printer is an input device.', marks: 1 },
+                    { id: generateId(), type: 'very_short', text: 'Define an operating system with one example.', marks: 2 },
+                    { id: generateId(), type: 'very_short', text: 'What is the difference between LAN and WAN?', marks: 2 }
+                ]
+            };
+        } else if (preset === 'primary') {
+            paperState = {
+                schoolName: 'Little Blossom Primary School',
+                schoolSubtitle: 'Playgroup to Class V | Joyful Learning Campus',
+                examTitle: 'First Term Fun Assessment 2026-27',
+                subject: 'EVS & General Knowledge',
+                classGrade: 'Class III',
+                examDate: '',
+                timeAllowed: '1 Hour 30 Mins',
+                marksMode: 'auto',
+                manualMaxMarks: 0,
+                instructions: [
+                    'Tick (✓) the correct box in MCQ questions.',
+                    'Write neatly in pencil.'
+                ].join('\n'),
+                typeMarks: Object.assign(defaultTypeMarksMap(), { mcq: 1, fill_blank: 1, true_false: 1, match: 4, very_short: 2 }),
+                groupOrder: [...TYPE_ORDER],
+                groupMeta: {
+                    mcq: {
+                        heading: 'Tick (✓) the Correct Answer',
+                        instruction: 'Put a tick mark inside the box of the right option.',
+                        customMarksLabel: ''
+                    }
+                },
+                settings: {
+                    template: 'primary',
+                    language: 'en',
+                    numberingStyle: 'continuous',
+                    fontSize: 'large',
+                    defaultMcqLayout: 'two_line',
+                    defaultMcqOptionBox: rememberedBox,
+                    showMarks: true,
+                    showSectionMarks: true,
+                    showStudentInfo: true
+                },
+                questions: [
+                    { id: generateId(), type: 'mcq', text: 'Which part of the plant grows under the soil?', marks: 1, optionLayout: 'two_line', showOptionBox: true, options: ['Leaf', 'Root', 'Flower', 'Fruit'] },
+                    { id: generateId(), type: 'mcq', text: 'Which animal is called the "Ship of the Desert"?', marks: 1, optionLayout: 'two_line', showOptionBox: true, options: ['Horse', 'Elephant', 'Camel', 'Giraffe'] },
+                    { id: generateId(), type: 'fill_blank', text: 'The sun rises in the __________.', marks: 1 },
+                    { id: generateId(), type: 'fill_blank', text: 'We breathe in __________ from the air.', marks: 1 },
+                    { id: generateId(), type: 'true_false', text: 'Drinking clean water keeps us healthy.', marks: 1 },
+                    { id: generateId(), type: 'match', text: 'Match the animals with their homes:', marks: 4, pairs: [{ left: 'Bird', right: 'Nest' }, { left: 'Lion', right: 'Den' }, { left: 'Dog', right: 'Kennel' }, { left: 'Bee', right: 'Hive' }] },
+                    { id: generateId(), type: 'very_short', text: 'Name any two healthy fruits you like to eat.', marks: 2 }
+                ]
+            };
+        } else if (preset === 'maths' || preset === 'modern') {
             paperState = {
                 schoolName: 'National Public Academy',
                 schoolSubtitle: 'Affiliated to CBSE | Science & Maths Wing',
@@ -2362,6 +2830,7 @@ $labelsHi = getPaperLabels('hi');
                     numberingStyle: 'continuous',
                     fontSize: 'standard',
                     defaultMcqLayout: 'single_line',
+                    defaultMcqOptionBox: rememberedBox,
                     showMarks: true,
                     showSectionMarks: true,
                     showStudentInfo: true
@@ -2404,6 +2873,7 @@ $labelsHi = getPaperLabels('hi');
                     numberingStyle: 'continuous',
                     fontSize: 'standard',
                     defaultMcqLayout: 'two_line',
+                    defaultMcqOptionBox: rememberedBox,
                     showMarks: true,
                     showSectionMarks: true,
                     showStudentInfo: true
@@ -2439,7 +2909,7 @@ $labelsHi = getPaperLabels('hi');
             examTitle: '',
             subject: '',
             classGrade: '',
-            examDate: new Date().toISOString().slice(0, 10),
+            examDate: '',
             timeAllowed: '3 Hours',
             marksMode: 'auto',
             manualMaxMarks: 0,
@@ -2453,6 +2923,7 @@ $labelsHi = getPaperLabels('hi');
                 numberingStyle: 'continuous',
                 fontSize: 'standard',
                 defaultMcqLayout: 'two_line',
+                defaultMcqOptionBox: getRememberedMcqOptionBox(),
                 showMarks: true,
                 showSectionMarks: true,
                 showStudentInfo: false
